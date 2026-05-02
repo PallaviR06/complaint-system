@@ -6,6 +6,7 @@ import HomeIcon from "@mui/icons-material/Home";
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import ViewListIcon from "@mui/icons-material/ViewList";
+import ContactPageIcon from "@mui/icons-material/ContactPage";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const Sidebar = () => {
@@ -136,6 +137,20 @@ const Sidebar = () => {
             Manage Officers
           </Typography>
         )}
+        <Typography
+          sx={{
+            ...style,
+            background: pathname?.includes("/contact")
+              ? colors?.selectBackground
+              : "transparent",
+          }}
+          onClick={() => {
+            navigate("/contact");
+          }}
+        >
+          <ContactPageIcon />
+          Contact Us
+        </Typography>
       </Stack>
     </Stack>
   );

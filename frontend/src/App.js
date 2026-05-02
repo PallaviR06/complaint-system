@@ -17,6 +17,7 @@ import ComplaintsComponent from "./components/UserComponents/ComplaintsComponent
 import ViewComplaints from "./components/UserComponents/ViewComplaints.jsx";
 import CreateOfficer from "./components/AdminComponents/CreateOfficer.jsx";
 import OfficerComponent from "./components/AdminComponents/OfficerComponent.jsx";
+import ContactComponent from "./components/ContactComponent.jsx";
 
 function App() {
   const userData = JSON.parse(localStorage.getItem("user"));
@@ -48,6 +49,7 @@ function App() {
               <Route index element={<DashBoard />} />
               <Route path="profile-settings" element={<ProfileSettings />} />
               <Route path="complaints" element={<ComplaintsComponent />} />
+              <Route path="contact" element={<ContactComponent />} />
               {/* <Route path="all-complaints" element={<ViewComplaints />} /> */}
               <Route
                 path="create-officer"
