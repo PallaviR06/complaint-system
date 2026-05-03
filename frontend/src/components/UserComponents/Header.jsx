@@ -2,7 +2,7 @@ import React from "react";
 import { IconButton, Stack, Typography } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import colors from "../Colors";
-import { setToggleDrawer } from "../../Redux/Slice/ComplaintSlice";
+import { reset, setToggleDrawer } from "../../Redux/Slice/ComplaintSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
@@ -66,7 +66,8 @@ const Header = () => {
           },
         }}
         onClick={() => {
-          localStorage?.removeItem("user");
+          localStorage.removeItem("user");
+          dispatch(reset());
           navigate("/login");
         }}
       >

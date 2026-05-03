@@ -1,27 +1,16 @@
 import { Grid, Stack, Typography } from "@mui/material";
-import axios from "axios";
+import api from "../../api/axios";
 import React, { useEffect, useState } from "react";
 import colors from "../Colors";
 
 const ViewComplaints = () => {
-  const userData = JSON.parse(localStorage.getItem("user"));
   const [getAllComplaints, setGetAllComplaints] = useState([]);
   const getAllUserComplaints = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:3000/complaint/all-complaints",
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
-      const allComplaints = res?.data?.data?.filter(
-        (i) => i?.user_id === userData?.user_id
-      );
-      setGetAllComplaints(allComplaints);
-    } catch (err) {
-      console.error("Error:", err);
+      const res = await api.get("/complaint/all-complaints");
+      setGetAllComplaints(res?.data?.data || []);
+    } catch (_) {
+      setGetAllComplaints([]);
     }
   };
 

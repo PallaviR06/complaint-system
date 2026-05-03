@@ -4,12 +4,12 @@ const complaintController = require("../controllers/complaintController");
 const cityController = require("../controllers/cityController");
 const { verifyUser } = require("../middleware/auth");
 
-router.get('/main-types', complaintController.getMainTypes);
-router.get('/sub-types', complaintController.getSubTypes);
-router.post('/add-complaint', complaintController.createComplaint);
+router.get("/main-types", complaintController.getMainTypes);
+router.get("/sub-types", complaintController.getSubTypes);
+router.post("/add-complaint", verifyUser, complaintController.createComplaint);
 router.get("/cities/:state_id", cityController.getCitiesByState);
 router.get("/state", cityController.getAllState);
-router.get("/all-complaints", complaintController.getAllComplaints);
+router.get("/all-complaints", verifyUser, complaintController.getAllComplaints);
 router.get("/cities", cityController.getAllCities);
 
 module.exports = router;

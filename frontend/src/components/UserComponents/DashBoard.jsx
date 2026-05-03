@@ -2,7 +2,7 @@ import { Grid, Stack, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import colors from "../Colors";
-import axios from "axios";
+import api from "../../api/axios";
 import {
   setCities,
   setComplaintType,
@@ -20,7 +20,6 @@ const DashBoard = () => {
   const [rejectedComplaint, setRejectedComplaint] = useState();
   const { cities, states } = useSelector((state) => state?.complaint);
 
-  console.log("totalComplaint", totalComplaint);
   const complaintData = [
     {
       id: 1,
@@ -118,27 +117,18 @@ const DashBoard = () => {
 
   const getAllUserComplaints = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:3000/complaint/all-complaints",
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get("/complaint/all-complaints");
 
       if (userData?.role_id === 1) {
-        const users = await axios.get(
-          "http://localhost:3000/api/users/all-users"
-        );
+        const users = await api.get("/api/users/all-users");
         let citiess = [];
         let statee = [];
         if (!cities) {
-          citiess = await axios.get("http://localhost:3000/complaint/cities");
+          citiess = await api.get("/complaint/cities");
           dispatch(setCities(citiess?.data?.data));
         }
         if (!states) {
-          statee = await axios.get("http://localhost:3000/complaint/state");
+          statee = await api.get("/complaint/state");
           dispatch(setState(statee?.data?.data));
         }
 
@@ -150,31 +140,27 @@ const DashBoard = () => {
           const city = (citiess?.data?.data || cities)?.find(
             (c) => c?.city_id === complaint?.city_id
           );
-          const state = (statee?.data?.data || states)?.find(
-            (c) => c?.state_id === complaint?.state_id
-          );
 
           return {
             ...complaint,
             first_name: user?.first_name,
             last_name: user?.last_name,
-            city_name: city,
+            city_name: city?.city_name,
           };
         });
 
         setTotalComplaint(complaintsWithUser);
         return;
-      } else {
-        setTotalComplaint(res?.data?.data);
       }
+      setTotalComplaint(res?.data?.data);
       const pending = res?.data?.data?.filter((i) => i?.status === "pending");
       setPendingComplaint(pending);
       const resolve = res?.data?.data?.filter((i) => i?.status === "approved");
       setResolveComplaint(resolve);
       const rejected = res?.data?.data?.filter((i) => i?.status === "rejected");
       setRejectedComplaint(rejected);
-    } catch (err) {
-      console.error("Error:", err);
+    } catch (_) {
+      // dashboard cards will show 0; no toast spam on dashboard load
     }
   };
 
