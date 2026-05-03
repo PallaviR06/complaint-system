@@ -17,7 +17,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import { useNavigate } from "react-router-dom";
 import colors from "../Colors";
 import Changepassword from "../Changepassword";
-import axios from "axios";
+import api from "../../api/axios";
 import { useNotification } from "../NotificationContext";
 
 const ProfileSettings = () => {
@@ -71,17 +71,10 @@ const ProfileSettings = () => {
     });
     setState(e.target.value);
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/cities/${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get(`/complaint/cities/${e.target.value}`);
       setGetAllCities(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load cities", "error");
     }
   };
 
@@ -119,61 +112,50 @@ const ProfileSettings = () => {
     }
 
     try {
-      const res = await axios.put(
-        `http://localhost:3000/api/users/update-user/${userData?.user_id}`,
-        {
-          ...formData,
-          profile_image: profileImage,
-        }
-      );
-      localStorage?.setItem("user", JSON.stringify(res?.data?.data));
+      const res = await api.put(`/api/users/update-user/${userData?.user_id}`, {
+        ...formData,
+        profile_image: profileImage,
+      });
+      const updated = res?.data?.data;
+      const merged = {
+        ...userData,
+        ...updated,
+        access_token: userData?.access_token,
+        refresh_token: userData?.refresh_token,
+      };
+      localStorage.setItem("user", JSON.stringify(merged));
       showNotification(res?.data?.message, "success");
     } catch (err) {
-      console.error("Error:", err);
+      showNotification(
+        err?.response?.data?.error || "Failed to update profile",
+        "error"
+      );
     }
   };
 
   const getAllState = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/complaint/state", {
-        headers: {
-          Authorization: `Bearer ${userData?.access_token}`,
-        },
-      });
+      const res = await api.get("/complaint/state");
       setGetAllStates(res?.data?.data);
 
       if (userData) {
-        // 🔹 Find state by name
         const findState = res?.data?.data.find(
           (i) => i?.state_name === userData?.state
         );
 
         if (findState) {
           setState(findState.state_id);
-
-          // 🔹 Load cities for that state
-          const cityRes = await axios.get(
-            `http://localhost:3000/complaint/cities/${findState.state_id}`,
-            {
-              headers: {
-                Authorization: `Bearer ${userData?.access_token}`,
-              },
-            }
-          );
-
+          const cityRes = await api.get(`/complaint/cities/${findState.state_id}`);
           const cities = cityRes?.data?.data;
           setGetAllCities(cities);
-
-          // 🔹 Find city by name
           const findCity = cities.find((c) => c?.city_name === userData?.city);
-
           if (findCity) {
             setCity(findCity.city_id);
           }
         }
       }
-    } catch (err) {
-      console.error("Error:", err);
+    } catch (_) {
+      showNotification("Failed to load profile data", "error");
     }
   };
 
@@ -181,15 +163,16 @@ const ProfileSettings = () => {
     getAllState();
   }, []);
 
-  const handleDelete = async (row) => {
+  const handleDelete = async () => {
     try {
-      await axios.delete(
-        `http://localhost:3000/api/users/delete-user/${userData?.user_id}`
-      );
-      localStorage?.removeItem("user");
+      await api.delete(`/api/users/delete-user/${userData?.user_id}`);
+      localStorage.removeItem("user");
       navigate("/login");
     } catch (err) {
-      console.error(err);
+      showNotification(
+        err?.response?.data?.error || "Failed to delete account",
+        "error"
+      );
     }
   };
 

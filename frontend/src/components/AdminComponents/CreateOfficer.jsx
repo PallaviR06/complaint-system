@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../api/axios";
 import {
   Box,
   Button,
@@ -51,17 +51,10 @@ const CreateOfficer = () => {
     });
     setState(e.target.value);
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/cities/${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get(`/complaint/cities/${e.target.value}`);
       setGetAllCities(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load cities", "error");
     }
   };
 
@@ -104,13 +97,10 @@ const CreateOfficer = () => {
     }
 
     try {
-      const res = await axios.post(
-        "http://localhost:3000/api/users/create-user",
-        {
-          ...formData,
-          role_id: 1,
-        }
-      );
+      const res = await api.post("/api/users/create-user", {
+        ...formData,
+        role_id: 1,
+      });
 
       showNotification(res?.data?.message, "success");
       setFormData({
@@ -126,20 +116,19 @@ const CreateOfficer = () => {
       setState();
       setCity();
     } catch (err) {
-      console.error("Error:", err);
+      showNotification(
+        err?.response?.data?.error || "Failed to create officer",
+        "error"
+      );
     }
   };
 
   const getAllState = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/complaint/state", {
-        headers: {
-          Authorization: `Bearer ${userData?.access_token}`,
-        },
-      });
+      const res = await api.get("/complaint/state");
       setGetAllStates(res?.data?.data);
-    } catch (err) {
-      console.error("Error:", err);
+    } catch (_) {
+      showNotification("Failed to load states", "error");
     }
   };
 

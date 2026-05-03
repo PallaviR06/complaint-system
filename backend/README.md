@@ -1,12 +1,5 @@
-# foodHub-backend
-Restful APIs for Food Delivery application developed using Nodejs &amp; Express
+# Backend
 
-## Getting started
-To get the Node server running locally:
+Express + raw `pg` API for the Complaint Registration System.
 
-* Clone this repo
-* npm install to install all required dependencies
-* replace the environment variables in nodemon.json
-* npm start to start the local server
-
-By default the local server will start on port 3002
+See the [top-level README](../README.md) for setup, schema/seed instructions, and full project context.

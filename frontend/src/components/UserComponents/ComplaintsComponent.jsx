@@ -13,7 +13,7 @@ import {
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import colors from "../Colors";
-import axios from "axios";
+import api from "../../api/axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { useNotification } from "../NotificationContext";
@@ -82,47 +82,29 @@ const ComplaintsComponent = () => {
       return;
     }
     try {
-      const res = await axios.post(
-        "http://localhost:3000/complaint/add-complaint",
-        {
-          ...formData,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.post("/complaint/add-complaint", { ...formData });
       showNotification(res?.data?.message, "success");
       navigate("/");
     } catch (err) {
-      console.error("Error:", err);
+      showNotification(
+        err?.response?.data?.message || err?.response?.data?.error || "Failed to submit complaint",
+        "error"
+      );
     }
   };
 
   const getAllState = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/complaint/state", {
-        headers: {
-          Authorization: `Bearer ${userData?.access_token}`,
-        },
-      });
+      const res = await api.get("/complaint/state");
       setGetAllStates(res?.data?.data);
     } catch (err) {
-      console.error("Error:", err);
+      showNotification("Failed to load states", "error");
     }
   };
 
   const getAllComplaints = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:3000/complaint/main-types",
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get("/complaint/main-types");
       setGetMainTypes(res?.data?.data);
       if (complaintType) {
         const mainType = res?.data?.data?.find((i) => i?.id === complaintType);
@@ -132,21 +114,14 @@ const ComplaintsComponent = () => {
           main_type: mainType?.name,
         });
         try {
-          const res = await axios.get(
-            `http://localhost:3000/complaint/sub-types?main_type_id=${complaintType}`,
-            {
-              headers: {
-                Authorization: `Bearer ${userData?.access_token}`,
-              },
-            }
-          );
-          setGetSubTypes(res?.data?.data);
-        } catch (error) {
-          console.log(error);
+          const sub = await api.get(`/complaint/sub-types?main_type_id=${complaintType}`);
+          setGetSubTypes(sub?.data?.data);
+        } catch (_) {
+          showNotification("Failed to load sub-types", "error");
         }
       }
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load main types", "error");
     }
   };
 
@@ -156,17 +131,10 @@ const ComplaintsComponent = () => {
       state_id: e.target.value,
     });
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/cities/${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get(`/complaint/cities/${e.target.value}`);
       setGetAllCities(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load cities", "error");
     }
   };
 
@@ -178,17 +146,10 @@ const ComplaintsComponent = () => {
       main_type: main_type?.name,
     });
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/sub-types?main_type_id=${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get(`/complaint/sub-types?main_type_id=${e.target.value}`);
       setGetSubTypes(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load sub-types", "error");
     }
   };
 
