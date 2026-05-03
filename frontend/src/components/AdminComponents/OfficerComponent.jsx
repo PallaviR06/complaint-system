@@ -80,7 +80,7 @@ const OfficerComponent = () => {
   return (
     <Stack m={"24px"}>
       <Typography mb={2} variant="h4" fontWeight={600}>
-        Manage Officers
+        Manage Users
       </Typography>
       <Paper sx={{ height: 620, width: "100%" }}>
         <DataGrid

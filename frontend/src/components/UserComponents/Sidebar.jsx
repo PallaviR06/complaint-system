@@ -125,16 +125,16 @@ const Sidebar = () => {
           <Typography
             sx={{
               ...style,
-              background: pathname?.includes("/manage-officer")
+              background: pathname?.includes("/manage-users")
                 ? colors?.selectBackground
                 : "transparent",
             }}
             onClick={() => {
-              navigate("/manage-officer");
+              navigate("/manage-users");
             }}
           >
             <ViewListIcon />
-            Manage Officers
+            Manage Users
           </Typography>
         )}
         <Typography

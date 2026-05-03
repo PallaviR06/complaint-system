@@ -125,7 +125,7 @@ exports.loginUser = async (req, res) => {
 }
 
 exports.getOfficer = async (req, res) => {
-  const result = await pool.query("SELECT * FROM users WHERE role_id = 1");
+  const result = await pool.query("SELECT * FROM users WHERE role_id IN (1, 2)");
   res.status(201).json({
     success: true,
     data: result.rows,

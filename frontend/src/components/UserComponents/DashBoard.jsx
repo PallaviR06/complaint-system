@@ -196,9 +196,6 @@ const DashBoard = () => {
               borderRadius="12px"
               boxShadow="0 2px 8px rgba(0,0,0,0.1)"
               sx={{ cursor: "pointer", transition: "0.3s" }}
-              onClick={() => {
-                navigate("/complaints");
-              }}
             >
               <Typography fontWeight={600} color={colors.titleColor} mt={1}>
                 Total Complaint
@@ -222,9 +219,6 @@ const DashBoard = () => {
               borderRadius="12px"
               boxShadow="0 2px 8px rgba(0,0,0,0.1)"
               sx={{ cursor: "pointer", transition: "0.3s" }}
-              onClick={() => {
-                navigate("/complaints");
-              }}
             >
               <Typography fontWeight={600} color={colors.titleColor} mt={1}>
                 Pending Complaint
@@ -248,9 +242,6 @@ const DashBoard = () => {
               borderRadius="12px"
               boxShadow="0 2px 8px rgba(0,0,0,0.1)"
               sx={{ cursor: "pointer", transition: "0.3s" }}
-              onClick={() => {
-                navigate("/complaints");
-              }}
             >
               <Typography fontWeight={600} color={colors.titleColor} mt={1}>
                 Resolve Complaint
@@ -274,9 +265,6 @@ const DashBoard = () => {
               borderRadius="12px"
               boxShadow="0 2px 8px rgba(0,0,0,0.1)"
               sx={{ cursor: "pointer", transition: "0.3s" }}
-              onClick={() => {
-                navigate("/complaints");
-              }}
             >
               <Typography fontWeight={600} color={colors.titleColor} mt={1}>
                 Reject Complaint

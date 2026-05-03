@@ -68,7 +68,7 @@ function App() {
                 }
               />
                <Route
-                path="manage-officer"
+                path="manage-users"
                 element={
                   <RoleBasedRoute allowedRoles={["3"]}>
                     <OfficerComponent />

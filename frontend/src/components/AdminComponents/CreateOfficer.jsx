@@ -14,6 +14,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import OfficerComponent from "./OfficerComponent";
 import { useNotification } from "../NotificationContext";
+import colors from "../Colors";
 
 const CreateOfficer = () => {
   const [formData, setFormData] = useState({
@@ -476,6 +477,10 @@ const CreateOfficer = () => {
                     textTransform: "none",
                     width: "max-content",
                     px: "32px",
+                    bgcolor: colors?.primary,
+                    "&:hover": {
+                      bgcolor: colors?.darkBackground,
+                    },
                   }}
                 >
                   Create Officer
