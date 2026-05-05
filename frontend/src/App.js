@@ -18,6 +18,10 @@ import ViewComplaints from "./components/UserComponents/ViewComplaints.jsx";
 import CreateOfficer from "./components/AdminComponents/CreateOfficer.jsx";
 import OfficerComponent from "./components/AdminComponents/OfficerComponent.jsx";
 import ContactComponent from "./components/ContactComponent.jsx";
+import ForgotPass from "./components/ForgotPass.jsx";
+import Feedback from "./components/UserComponents/Feedback.jsx";
+import LoginLogs from "./components/AdminComponents/LoginLogs.jsx";
+import ComplaintStatusLog from "./components/AdminComponents/ComplaintStatusLog.jsx";
 
 function App() {
   const userData = JSON.parse(localStorage.getItem("user"));
@@ -50,6 +54,9 @@ function App() {
               <Route path="profile-settings" element={<ProfileSettings />} />
               <Route path="complaints" element={<ComplaintsComponent />} />
               <Route path="contact" element={<ContactComponent />} />
+              <Route path="feedback" element={<Feedback />} />
+              <Route path="loginLogs" element={<LoginLogs />} />
+              <Route path="complaint-status-log" element={<ComplaintStatusLog />} />
               {/* <Route path="all-complaints" element={<ViewComplaints />} /> */}
               <Route
                 path="create-officer"
@@ -79,6 +86,7 @@ function App() {
             <Route path="/signup" element={<SignUp />} />
             <Route path="/login" element={<Login />} />
             <Route path="/profile-settings" element={<ProfileSettings />} />
+            <Route path="/forgot-password" element={<ForgotPass />} />
           </Routes>
         </Router>
       </NotificationProvider>

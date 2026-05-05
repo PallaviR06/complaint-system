@@ -44,7 +44,7 @@ const EditOfficerDetails = ({
         email_id: editData?.email_id,
         state: editData?.state,
         city: editData?.city,
-        country: editData?.country,
+        phone_no: editData?.phone_no,
       });
     }
   }, [editData]);
@@ -152,10 +152,10 @@ const EditOfficerDetails = ({
         },
       });
       setGetAllStates(res?.data?.data);
-      if (userData) {
+      if (editData) {
         // 🔹 Find state by name
         const findState = res?.data?.data.find(
-          (i) => i?.state_name === userData?.state
+          (i) => i?.state_name === editData?.state
         );
 
         if (findState) {
@@ -175,7 +175,7 @@ const EditOfficerDetails = ({
           setGetAllCities(cities);
 
           // 🔹 Find city by name
-          const findCity = cities.find((c) => c?.city_name === userData?.city);
+          const findCity = cities.find((c) => c?.city_name === editData?.city);
 
           if (findCity) {
             setCity(findCity.city_id);
@@ -189,11 +189,21 @@ const EditOfficerDetails = ({
 
   useEffect(() => {
     getAllState();
-  }, []);
+  }, [editData]);
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth="xs"
+      fullWidth
+      sx={{
+        " .MuiPaper-root": {
+          borderRadius: "12px",
+        },
+      }}
+    >
       <DialogTitle sx={{ fontSize: "20px", fontWeight: 500 }}>
-        Change Password
+        Edit Users Details
       </DialogTitle>
       <Paper elevation={3} sx={{ boxShadow: "none" }}>
         <Box component="form" onSubmit={handleSubmit} noValidate>
@@ -346,17 +356,17 @@ const EditOfficerDetails = ({
                       fontSize: "14px",
                     }}
                   >
-                    Country
+                    Phone No
                   </Typography>
                   <TextField
                     fullWidth
-                    placeholder="Select Country"
+                    placeholder="Enter Phone No"
                     variant="outlined"
-                    name="country"
-                    value={formData.country}
+                    name="phone_no"
+                    value={formData.phone_no}
                     onChange={handleChange}
-                    error={!!errors.country}
-                    helperText={errors.country}
+                    error={!!errors.phone_no}
+                    helperText={errors.phone_no}
                     required
                     sx={{
                       "& .MuiOutlinedInput-root": {
@@ -468,8 +478,10 @@ const EditOfficerDetails = ({
                 textTransform: "none",
                 px: "24px",
                 color: colors?.primary,
+                border: `1px solid transparent`,
                 "&:hover": {
-                  background: colors?.hoverBackground,
+                  border: `1px solid ${colors?.primary}`,
+                  background: "transparent",
                 },
               }}
               onClick={handleClose}

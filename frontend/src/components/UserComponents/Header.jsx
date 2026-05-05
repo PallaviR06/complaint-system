@@ -5,6 +5,7 @@ import colors from "../Colors";
 import { setToggleDrawer } from "../../Redux/Slice/ComplaintSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -49,7 +50,7 @@ const Header = () => {
           <MenuIcon className="menu-icon" />
         </IconButton>
         <Typography color={colors?.whiteColor}>
-          Complaint Management System
+          Civic Registration Portal
         </Typography>
       </Stack>
       <IconButton
@@ -65,9 +66,19 @@ const Header = () => {
             background: colors?.hoverBackground,
           },
         }}
-        onClick={() => {
-          localStorage?.removeItem("user");
-          navigate("/login");
+        onClick={async () => {
+          try {
+            const userData = JSON.parse(localStorage.getItem("user"));
+
+            await axios.post("http://localhost:3000/api/users/logout", {
+              user_id: userData?.user_id,
+            });
+          } catch (err) {
+            console.log("Logout log error", err);
+          } finally {
+            localStorage.removeItem("user");
+            navigate("/login");
+          }
         }}
       >
         Logout

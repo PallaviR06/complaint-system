@@ -40,7 +40,6 @@ const ProfileSettings = () => {
     userData?.profile_image || null
   );
 
-  console.log("profileImage", profileImage);
   const [state, setState] = useState();
   const [city, setCity] = useState();
   const { showNotification } = useNotification();
@@ -200,10 +199,15 @@ const ProfileSettings = () => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        bgcolor: "#f5f5f5",
+        // bgcolor: "#f5f5f5",
+        height: "100%",
+        p: "20px",
       }}
     >
-      <Paper elevation={3} sx={{ p: 3, boxShadow: "none" }}>
+      <Paper
+        elevation={3}
+        sx={{ p: 2, boxShadow: "none", borderRadius: "12px" }}
+      >
         <Box sx={{ width: "100%", height: "200px" }}>
           <svg viewBox="0 0 1150 200" width="100%" height="100%">
             <defs>

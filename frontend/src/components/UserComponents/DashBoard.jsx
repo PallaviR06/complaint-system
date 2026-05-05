@@ -1,4 +1,4 @@
-import { Grid, Stack, Typography } from "@mui/material";
+import { Button, Divider, Grid, Stack, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import colors from "../Colors";
@@ -9,6 +9,16 @@ import {
   setState,
 } from "../../Redux/Slice/ComplaintSlice";
 import { useDispatch, useSelector } from "react-redux";
+import FeedbackList from "../AdminComponents/FeedbackList";
+import ViewUserComplaint from "../OfficerComponets/ViewUserComplaint";
+import water from "../../assest/Water.png";
+import electricity from "../../assest/Electricity.png";
+import environment from "../../assest/Environment.png";
+import publicSafety from "../../assest/public safety.png";
+import roads from "../../assest/roads.png";
+import sanitation from "../../assest/Sanitation.png";
+import LoginLogs from "../AdminComponents/LoginLogs";
+import ComplaintStatusLog from "../AdminComponents/ComplaintStatusLog";
 
 const DashBoard = () => {
   const navigate = useNavigate();
@@ -19,6 +29,8 @@ const DashBoard = () => {
   const [resolveComplaint, setResolveComplaint] = useState();
   const [rejectedComplaint, setRejectedComplaint] = useState();
   const { cities, states } = useSelector((state) => state?.complaint);
+  const [open, setOpen] = useState(false);
+  const [viewData, setViewData] = useState();
 
   console.log("totalComplaint", totalComplaint);
   const complaintData = [
@@ -26,7 +38,8 @@ const DashBoard = () => {
       id: 1,
       title: "Water",
       color: "#5bb7d9",
-      img: "https://tse2.mm.bing.net/th/id/OIP.t9u-jSikMIyXhdRG6E1GbwHaEo?pid=Api&P=0&h=180",
+      // img: "https://tse2.mm.bing.net/th/id/OIP.t9u-jSikMIyXhdRG6E1GbwHaEo?pid=Api&P=0&h=180",
+      img: water,
       desc: "Report issues related to water supply, leakage and water quality.",
       icon: () => {
         <img
@@ -41,7 +54,8 @@ const DashBoard = () => {
       id: 2,
       title: "Electricity",
       color: "#f5b942",
-      img: "https://tse2.mm.bing.net/th/id/OIP.k7Z-iQ4uIi7mfDAj1U8Y3QHaE7?pid=Api&P=0&h=180",
+      // img: "https://tse2.mm.bing.net/th/id/OIP.k7Z-iQ4uIi7mfDAj1U8Y3QHaE7?pid=Api&P=0&h=180",
+      img: electricity,
       desc: "Report power outages, faulty wiring and street light issues.",
       icon: () => {
         <img
@@ -56,7 +70,8 @@ const DashBoard = () => {
       id: 3,
       title: "Road",
       color: "#6c63ff",
-      img: "https://tse1.mm.bing.net/th/id/OIP.NzCHQKDAGvKo3alXhZBfCwHaEK?pid=Api&P=0&h=180",
+      // img: "https://tse1.mm.bing.net/th/id/OIP.NzCHQKDAGvKo3alXhZBfCwHaEK?pid=Api&P=0&h=180",
+      img: roads,
       desc: "Report potholes, damaged roads and maintenance issues.",
       icon: () => {
         <img
@@ -72,7 +87,8 @@ const DashBoard = () => {
       id: 4,
       title: "Sanitation",
       color: "#e57373",
-      img: "https://cdn-icons-png.flaticon.com/512/2921/2921822.png",
+      // img: "https://cdn-icons-png.flaticon.com/512/2921/2921822.png",
+      img: sanitation,
       desc: "Report garbage, sewage leaks and cleanliness issues.",
       icon: () => {
         <img
@@ -88,7 +104,8 @@ const DashBoard = () => {
       id: 5,
       title: "Public Safety",
       color: "#ef5350",
-      img: "https://tse4.mm.bing.net/th/id/OIP.Zx0aNxJw2fsEX-lxQqgiywHaER?pid=Api&P=0&h=180",
+      // img: "https://tse4.mm.bing.net/th/id/OIP.Zx0aNxJw2fsEX-lxQqgiywHaER?pid=Api&P=0&h=180",
+      img: publicSafety,
       desc: "Report crimes, emergencies and safety concerns.",
       icon: () => {
         <img
@@ -103,7 +120,8 @@ const DashBoard = () => {
       id: 6,
       title: "Environment",
       color: "#66bb6a",
-      img: "https://tse4.mm.bing.net/th/id/OIP.Gedsinb9f145CBFP9J9swQHaHa?pid=Api&P=0&h=180",
+      // img: "https://tse4.mm.bing.net/th/id/OIP.Gedsinb9f145CBFP9J9swQHaHa?pid=Api&P=0&h=180",
+      img: environment,
       desc: "Report pollution, illegal dumping and environmental hazards.",
       icon: () => {
         <img
@@ -133,11 +151,12 @@ const DashBoard = () => {
         );
         let citiess = [];
         let statee = [];
-        if (!cities) {
+        console.log("cities", cities);
+        if (!cities?.length) {
           citiess = await axios.get("http://localhost:3000/complaint/cities");
           dispatch(setCities(citiess?.data?.data));
         }
-        if (!states) {
+        if (!states?.length) {
           statee = await axios.get("http://localhost:3000/complaint/state");
           dispatch(setState(statee?.data?.data));
         }
@@ -146,19 +165,23 @@ const DashBoard = () => {
           const user = users?.data?.data.find(
             (u) => u.user_id === complaint.user_id
           );
+          const cityList = citiess?.length ? citiess : cities;
+          const stateList = statee?.length ? statee : states;
 
-          const city = (citiess?.data?.data || cities)?.find(
-            (c) => c?.city_id === complaint?.city_id
+          const city = cityList?.find(
+            (c) => Number(c?.city_id) === Number(complaint?.city_id)
           );
-          const state = (statee?.data?.data || states)?.find(
-            (c) => c?.state_id === complaint?.state_id
+
+          const state = stateList?.find(
+            (s) => Number(s?.state_id) === Number(complaint?.state_id)
           );
 
           return {
             ...complaint,
             first_name: user?.first_name,
             last_name: user?.last_name,
-            city_name: city,
+            city_name: city?.city_name,
+            state_name: state?.state_name,
           };
         });
 
@@ -169,9 +192,11 @@ const DashBoard = () => {
       }
       const pending = res?.data?.data?.filter((i) => i?.status === "pending");
       setPendingComplaint(pending);
-      const resolve = res?.data?.data?.filter((i) => i?.status === "approved");
+      const resolve = res?.data?.data?.filter((i) => i?.status === "Solved");
       setResolveComplaint(resolve);
-      const rejected = res?.data?.data?.filter((i) => i?.status === "rejected");
+      const rejected = res?.data?.data?.filter(
+        (i) => i?.status === "Discarded"
+      );
       setRejectedComplaint(rejected);
     } catch (err) {
       console.error("Error:", err);
@@ -185,102 +210,111 @@ const DashBoard = () => {
   }, []);
 
   return (
-    <Stack p={"20px"}>
+    <Stack p={"20px"} overflow={"auto"}>
       {userData?.role_id === 3 ? (
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} md={4} lg={4}>
-            <Stack
-              alignItems="center"
-              textAlign="center"
-              p={2}
-              borderRadius="12px"
-              boxShadow="0 2px 8px rgba(0,0,0,0.1)"
-              sx={{ cursor: "pointer", transition: "0.3s" }}
-            >
-              <Typography fontWeight={600} color={colors.titleColor} mt={1}>
-                Total Complaint
-              </Typography>
-
-              <Typography
-                fontSize="24px"
-                mt={0.5}
-                minHeight={"36px"}
-                fontWeight={600}
+        <Stack>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6} md={4} lg={4}>
+              <Stack
+                alignItems="center"
+                textAlign="center"
+                p={2}
+                borderRadius="12px"
+                bgcolor={"#FFFFFF"}
+                boxShadow="0 2px 8px rgba(0,0,0,0.1)"
+                sx={{ cursor: "pointer", transition: "0.3s" }}
               >
-                {totalComplaint?.length || 0}
-              </Typography>
-            </Stack>
-          </Grid>
-          <Grid item xs={12} sm={6} md={4} lg={4}>
-            <Stack
-              alignItems="center"
-              textAlign="center"
-              p={2}
-              borderRadius="12px"
-              boxShadow="0 2px 8px rgba(0,0,0,0.1)"
-              sx={{ cursor: "pointer", transition: "0.3s" }}
-            >
-              <Typography fontWeight={600} color={colors.titleColor} mt={1}>
-                Pending Complaint
-              </Typography>
+                <Typography fontWeight={600} color={colors.titleColor} mt={1}>
+                  Total Complaint
+                </Typography>
 
-              <Typography
-                fontSize="24px"
-                mt={0.5}
-                minHeight={"36px"}
-                fontWeight={600}
+                <Typography
+                  fontSize="24px"
+                  mt={0.5}
+                  minHeight={"36px"}
+                  fontWeight={600}
+                >
+                  {totalComplaint?.length || 0}
+                </Typography>
+              </Stack>
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={4}>
+              <Stack
+                alignItems="center"
+                textAlign="center"
+                p={2}
+                bgcolor={"#FFFFFF"}
+                borderRadius="12px"
+                boxShadow="0 2px 8px rgba(0,0,0,0.1)"
+                sx={{ cursor: "pointer", transition: "0.3s" }}
               >
-                {pendingComplaint?.length || 0}
-              </Typography>
-            </Stack>
-          </Grid>
-          <Grid item xs={12} sm={6} md={4} lg={4}>
-            <Stack
-              alignItems="center"
-              textAlign="center"
-              p={2}
-              borderRadius="12px"
-              boxShadow="0 2px 8px rgba(0,0,0,0.1)"
-              sx={{ cursor: "pointer", transition: "0.3s" }}
-            >
-              <Typography fontWeight={600} color={colors.titleColor} mt={1}>
-                Resolve Complaint
-              </Typography>
+                <Typography fontWeight={600} color={colors.titleColor} mt={1}>
+                  Pending Complaint
+                </Typography>
 
-              <Typography
-                fontSize="24px"
-                mt={0.5}
-                minHeight={"36px"}
-                fontWeight={600}
+                <Typography
+                  fontSize="24px"
+                  mt={0.5}
+                  minHeight={"36px"}
+                  fontWeight={600}
+                >
+                  {pendingComplaint?.length || 0}
+                </Typography>
+              </Stack>
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={4}>
+              <Stack
+                alignItems="center"
+                textAlign="center"
+                p={2}
+                bgcolor={"#FFFFFF"}
+                borderRadius="12px"
+                boxShadow="0 2px 8px rgba(0,0,0,0.1)"
+                sx={{ cursor: "pointer", transition: "0.3s" }}
               >
-                {resolveComplaint?.length || 0}
-              </Typography>
-            </Stack>
-          </Grid>
-          <Grid item xs={12} sm={6} md={4} lg={4}>
-            <Stack
-              alignItems="center"
-              textAlign="center"
-              p={2}
-              borderRadius="12px"
-              boxShadow="0 2px 8px rgba(0,0,0,0.1)"
-              sx={{ cursor: "pointer", transition: "0.3s" }}
-            >
-              <Typography fontWeight={600} color={colors.titleColor} mt={1}>
-                Reject Complaint
-              </Typography>
+                <Typography fontWeight={600} color={colors.titleColor} mt={1}>
+                  Resolved Complaint
+                </Typography>
 
-              <Typography
-                fontSize="24px"
-                mt={0.5}
-                minHeight={"36px"}
-                fontWeight={600}
+                <Typography
+                  fontSize="24px"
+                  mt={0.5}
+                  minHeight={"36px"}
+                  fontWeight={600}
+                >
+                  {resolveComplaint?.length || 0}
+                </Typography>
+              </Stack>
+            </Grid>
+            <Grid item xs={12} sm={6} md={4} lg={4}>
+              <Stack
+                alignItems="center"
+                textAlign="center"
+                p={2}
+                bgcolor={"#FFFFFF"}
+                borderRadius="12px"
+                boxShadow="0 2px 8px rgba(0,0,0,0.1)"
+                sx={{ cursor: "pointer", transition: "0.3s" }}
               >
-                {rejectedComplaint?.length || 0}
-              </Typography>
-            </Stack>
+                <Typography fontWeight={600} color={colors.titleColor} mt={1}>
+                  Rejected Complaint
+                </Typography>
+
+                <Typography
+                  fontSize="24px"
+                  mt={0.5}
+                  minHeight={"36px"}
+                  fontWeight={600}
+                >
+                  {rejectedComplaint?.length || 0}
+                </Typography>
+              </Stack>
+            </Grid>
           </Grid>
-        </Grid>
+          <FeedbackList />
+          <LoginLogs />
+          <ComplaintStatusLog />
+        </Stack>
       ) : userData?.role_id === 2 ? (
         <Grid container spacing={2}>
           {complaintData.map((item, index) => (
@@ -289,6 +323,7 @@ const DashBoard = () => {
                 alignItems="center"
                 textAlign="center"
                 p={2}
+                bgcolor={"#FFFFFF"}
                 borderRadius="12px"
                 boxShadow="0 2px 8px rgba(0,0,0,0.1)"
                 sx={{ cursor: "pointer", transition: "0.3s" }}
@@ -328,25 +363,34 @@ const DashBoard = () => {
                 boxShadow="0 2px 8px rgba(0,0,0,0.1)"
                 border={`1px solid ${colors?.borderColor}`}
                 gap={"6px"}
+                bgcolor={"#FFFFFF"}
                 sx={{
                   cursor: "pointer",
                   transition: "0.3s",
                   alignItems: "flex-start",
                 }}
               >
-                <Typography
+                <Stack
+                  direction={"row"}
                   width={"100%"}
-                  fontWeight={600}
-                  fontSize="14px"
-                  minHeight={"30px"}
-                  display={"flex"}
-                  alignItems={"center"}
-                  justifyContent={"center"}
+                  justifyContent={"space-between"}
                   borderBottom={`1px dashed ${colors?.borderColor}`}
+                  alignItems={"center"}
+                  minHeight={"30px"}
                 >
-                  {item.first_name} {item?.last_name || ""}
-                </Typography>
-                <Stack gap={"2px"}>
+                  <Typography fontWeight={600} fontSize="14px" display={"flex"}>
+                    {item.first_name} {item?.last_name || ""}
+                  </Typography>
+                  <Typography
+                    color={item.color}
+                    fontSize="12px"
+                    display={"flex"}
+                    alignItems={"center"}
+                  >
+                    {item.status}
+                  </Typography>
+                </Stack>
+                <Stack gap={"6px"} width={"100%"}>
                   <Typography
                     width={"100%"}
                     color={item.color}
@@ -363,14 +407,75 @@ const DashBoard = () => {
                     width={"100%"}
                     fontSize="12px"
                   >
-                    Subtype: {item.sub_type}
+                    Sub Type: {item.sub_type}
                   </Typography>
+                  <Divider
+                    sx={{
+                      borderStyle: "dashed",
+                    }}
+                  />
+                </Stack>
+                <Stack>
+                  <Typography
+                    display={"flex"}
+                    alignItems={"center"}
+                    width={"100%"}
+                    fontSize="12px"
+                    mb={"6px"}
+                  >
+                    {item?.state_name}, {item?.city_name}
+                  </Typography>
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    sx={{
+                      textTransform: "none",
+                      width: "fit-content",
+                      height: "30px",
+                      mr: "30px",
+                      bgcolor: colors.primary,
+                      "&:hover": {
+                        background: colors?.darkBackground,
+                      },
+                    }}
+                    onClick={async () => {
+                      setOpen(true);
+                      setViewData(item);
+                      if (item?.status === "Complaint logged") {
+                        try {
+                          await axios.put(
+                            "http://localhost:3000/complaint/status",
+                            {
+                              id: item.id,
+                              status: "Received",
+                              officer_username:
+                                item.first_name + " " + item.last_name,
+                            }
+                          );
+
+                          setOpen(true);
+                          setViewData({ ...item, status: "Received" });
+                          getAllUserComplaints();
+                        } catch (err) {
+                          console.log(err);
+                        }
+                      }
+                    }}
+                  >
+                    View/Update
+                  </Button>
                 </Stack>
               </Stack>
             </Grid>
           ))}
         </Grid>
       )}
+      <ViewUserComplaint
+        open={open}
+        handleClose={() => setOpen(false)}
+        complaintData={viewData}
+        getAllUserComplaints={getAllUserComplaints}
+      />
     </Stack>
   );
 };

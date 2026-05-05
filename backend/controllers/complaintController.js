@@ -43,7 +43,7 @@ exports.getMainTypes = async (req, res) => {
   
   
       // default status
-      const status = "pending";
+      const status = "Complaint logged";
   
       const result = await pool.query(
         `INSERT INTO complaints 
@@ -89,4 +89,98 @@ exports.getMainTypes = async (req, res) => {
       success: true,
       data: result.rows,
     });
+  };
+
+  // exports.updateComplaintStatus = async (req, res) => {
+  //   try {
+  //     const { id, status } = req.body;
+  
+  //     const result = await pool.query(
+  //       "UPDATE complaints SET status=$1 WHERE id=$2 RETURNING *",
+  //       [status, id]
+  //     );
+  
+  //     res.json({
+  //       success: true,
+  //       message: "Status updated",
+  //       data: result.rows[0],
+  //     });
+  //   } catch (err) {
+  //     res.status(500).json({
+  //       success: false,
+  //       message: err.message,
+  //     });
+  //   }
+  // };
+
+  exports.updateComplaintStatus = async (req, res) => {
+    try {
+      const { id, status, discard_reason, officer_username } = req.body;
+  
+      let query = "";
+      let values = [];
+  
+      // If discard → update both status + reason
+      if (status === "Discarded") {
+        query = `
+          UPDATE complaints 
+          SET status = $1, discard_reason = $2 
+          WHERE id = $3 
+          RETURNING *`;
+        values = [status, discard_reason, id];
+      } 
+      // Normal status update
+      else {
+        query = `
+          UPDATE complaints 
+          SET status = $1 
+          WHERE id = $2 
+          RETURNING *`;
+        values = [status, id];
+      }
+
+      await pool.query(
+        `INSERT INTO complaint_status_log 
+         (complaint_status, officer_username, complaint_id) 
+         VALUES ($1, $2, $3)`,
+        [status, officer_username, id]
+      );
+  
+      const result = await pool.query(query, values);
+  
+      res.json({
+        success: true,
+        message: "Status updated",
+        data: result.rows[0],
+      });
+  
+    } catch (err) {
+      res.status(500).json({
+        success: false,
+        message: err.message,
+      });
+    }
+  };
+
+  exports.getComplaintStatusLogs = async (req, res) => {
+    try {
+  
+      const result = await pool.query(
+        `SELECT * 
+         FROM complaint_status_log 
+         ORDER BY update_time ASC`,
+        []
+      );
+  
+      res.json({
+        success: true,
+        data: result.rows,
+      });
+  
+    } catch (err) {
+      res.status(500).json({
+        success: false,
+        message: err.message,
+      });
+    }
   };

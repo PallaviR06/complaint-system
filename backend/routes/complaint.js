@@ -11,5 +11,7 @@ router.get("/cities/:state_id", cityController.getCitiesByState);
 router.get("/state", cityController.getAllState);
 router.get("/all-complaints", complaintController.getAllComplaints);
 router.get("/cities", cityController.getAllCities);
+router.put("/status", complaintController.updateComplaintStatus);
+router.get("/complaint-status-log", complaintController.getComplaintStatusLogs);
 
 module.exports = router;

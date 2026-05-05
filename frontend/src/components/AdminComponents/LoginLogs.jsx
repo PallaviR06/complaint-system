@@ -1,0 +1,90 @@
+import React, { useEffect, useState } from "react";
+import {
+  Box,
+  Typography,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Paper,
+  Stack,
+} from "@mui/material";
+import axios from "axios";
+import { useLocation, useNavigate } from "react-router-dom";
+
+const LoginLogs = () => {
+  const [logs, setLogs] = useState([]);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const getLogs = async () => {
+    const res = await axios.get(
+      "http://localhost:3000/api/users/get-login-log"
+    );
+    setLogs(res.data.data);
+  };
+
+  useEffect(() => {
+    getLogs();
+  }, []);
+
+  return (
+    <Box
+      p={location?.pathname?.includes("/loginLogs") ? 3 : 0}
+      marginTop={location?.pathname?.includes("/loginLogs") ? "0px" : "30px"}
+    >
+      <Stack direction={"row"} justifyContent={"space-between"}>
+        <Typography
+          variant="h5"
+          mb={2}
+          display={"flex"}
+          fontWeight={600}
+          fontSize={"16px"}
+        >
+          Officer Login Logs
+        </Typography>
+        <Typography
+          sx={{
+            color: "#FFFFFF",
+            cursor: "pointer",
+            "&:hover": {
+              color: "blue",
+              textDecoration: "underline",
+            },
+          }}
+          onClick={() => {
+            navigate("/loginLogs");
+          }}
+        >
+          View all
+        </Typography>
+      </Stack>
+      <Paper sx={{ borderRadius: "12px" }}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>ID</TableCell>
+              <TableCell>User Name</TableCell>
+              <TableCell>Action</TableCell>
+              <TableCell>Time</TableCell>
+            </TableRow>
+          </TableHead>
+
+          <TableBody>
+            {logs.map((log) => (
+              <TableRow key={log.id}>
+                <TableCell>{log.id}</TableCell>
+                <TableCell>{log.username}</TableCell>
+                <TableCell>{log.appearance}</TableCell>
+                <TableCell>{new Date(log.time).toLocaleString()}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Paper>
+    </Box>
+  );
+};
+
+export default LoginLogs;

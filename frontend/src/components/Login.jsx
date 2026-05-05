@@ -12,6 +12,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useNotification } from "./NotificationContext";
 import colors from "./Colors";
+import backgroundImage from "../assest/backgroundimage.png";
 
 const Login = () => {
   const { showNotification } = useNotification();
@@ -79,10 +80,15 @@ const Login = () => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        bgcolor: "#f5f5f5",
+        backgroundImage: `url(${backgroundImage})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        // bgcolor: "#f5f5f5",
+        // background: "linear-gradient(135deg, #e6f4ea, #c8e6d5)",
       }}
     >
-      <Paper elevation={3} sx={{ p: 4, width: 500 }}>
+      <Paper elevation={3} sx={{ p: 4, width: 500, borderRadius: "12px" }}>
         <Typography variant="h5" align="center" gutterBottom fontWeight={600}>
           Sign in or Sign up
         </Typography>
@@ -203,6 +209,23 @@ const Login = () => {
                 helperText={errors.password}
                 required
               /> */}
+            </Grid>
+            <Grid item xs={12} sx={{ width: "100%" }}>
+              <Typography
+                sx={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  fontSize: "12px",
+                  color: "blue",
+                  cursor: "pointer",
+                  "&:hover": {
+                    textDecoration: "underline",
+                  },
+                }}
+                onClick={() => navigate("/forgot-password")}
+              >
+                Forgot Password
+              </Typography>
             </Grid>
 
             <Grid item xs={12}>

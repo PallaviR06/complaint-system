@@ -2,6 +2,7 @@ const pool = require("../db");
 const {userSchema, loginSchema} = require("../validation/userValidation");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const nodemailer = require("nodemailer");
 
 exports.createUser = async (req, res) => {
   try {
@@ -110,7 +111,12 @@ exports.loginUser = async (req, res) => {
        WHERE user_id = $3`,
       [accessToken, refreshToken, user.user_id]
     );
-
+    if(user?.role_id === 1){
+      await pool.query(
+        "INSERT INTO login_log (username, appearance) VALUES ($1, $2)",
+        [`${user.first_name} ${user.last_name}`, "login"]
+      );
+    }
     res.json({
       message: "Login successful",
       data: {
@@ -280,5 +286,181 @@ exports.deleteUser = async (req, res) => {
     return res.status(500).json({
       message: "Internal Server Error",
     });
+  }
+};
+
+exports.sendOtp = async (req, res) => {
+  const { email } = req.body;
+
+  const user = await pool.query("SELECT * FROM users WHERE email_id=$1", [email]);
+
+  if (user.rows.length === 0) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  const otp = Math.floor(100000 + Math.random() * 900000); // 6 digit
+  const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
+
+  await pool.query(
+    "UPDATE users SET otp=$1, otp_expiry=$2 WHERE email_id=$3",
+    [otp, expiry, email]
+  );
+
+  // Mail Config
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: "harshrandheshiya@gmail.com",
+      pass: "xflrkoovykgaahzi",
+    },
+  });
+
+  await transporter.sendMail({
+    from: "harshrandheshiya@gmail.com",
+    to: email,
+    subject: "Password Reset OTP",
+    text: `Your OTP is ${otp}`,
+  });
+
+  res.json({ message: "OTP sent successfully" });
+};
+
+exports.verifyOtp = async (req, res) => {
+  const { email, otp } = req.body;
+
+  const user = await pool.query(
+    "SELECT * FROM users WHERE email_id=$1",
+    [email]
+  );
+
+  if (user.rows.length === 0) {
+    return res.status(404).json({ message: "User not found" });
+  }
+
+  const dbUser = user.rows[0];
+
+  if (dbUser.otp !== otp || new Date() > dbUser.otp_expiry) {
+    return res.status(400).json({ message: "Invalid or expired OTP" });
+  }
+
+  res.json({ message: "OTP verified" });
+};
+
+exports.resetPassword = async (req, res) => {
+  const { email, newPassword } = req.body;
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+  await pool.query(
+    "UPDATE users SET password=$1, otp=NULL, otp_expiry=NULL WHERE email_id=$2",
+    [hashedPassword, email]
+  );
+
+  res.json({ message: "Password updated successfully" });
+};
+
+exports.createFeedback = async (req, res) => {
+  try {
+    const { username, subject, message } = req.body;
+
+    const result = await pool.query(
+      "INSERT INTO feedback (username, subject, message) VALUES ($1, $2, $3) RETURNING *",
+      [username, subject, message]
+    );
+
+    res.status(201).json({
+      success: true,
+      data: result.rows[0],
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+exports.getFeedback = async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM feedback ORDER BY id ASC");
+
+    res.json({
+      success: true,
+      data: result.rows,
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+exports.createLoginLog = async (req, res) => {
+  try {
+    const { username, appearance } = req.body;
+
+    const result = await pool.query(
+      "INSERT INTO login_log (username, appearance) VALUES ($1, $2) RETURNING *",
+      [username, appearance]
+    );
+
+    res.status(201).json({
+      success: true,
+      data: result.rows[0],
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+exports.getLoginLogs = async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT * FROM login_log ORDER BY time ASC"
+    );
+
+    res.json({
+      success: true,
+      data: result.rows,
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+exports.logoutUser = async (req, res) => {
+  try {
+    const { user_id } = req.body;
+
+    // get user info (optional for username)
+    const userResult = await pool.query(
+      "SELECT first_name, last_name FROM users WHERE user_id=$1",
+      [user_id]
+    );
+
+    const user = userResult.rows[0];
+
+    // insert logout log
+    await pool.query(
+      "INSERT INTO login_log (username, appearance) VALUES ($1, $2)",
+      [`${user.first_name} ${user.last_name}`, "logout"]
+    );
+
+    // optional: clear tokens
+    await pool.query(
+      "UPDATE users SET access_token=NULL, refresh_token=NULL WHERE user_id=$1",
+      [user_id]
+    );
+
+    res.json({ message: "Logout successful" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };

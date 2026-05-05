@@ -14,6 +14,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import colors from "./Colors";
 import { useNotification } from "./NotificationContext";
+import backgroundImage from "../assest/backgroundimage.png";
 
 const SignUp = () => {
   const [formData, setFormData] = useState({
@@ -44,8 +45,26 @@ const SignUp = () => {
   const validate = () => {
     let newErrors = {};
 
-    // Email validation
+    const usernameRegex = /^(?!_)(?!.*_$)[A-Za-z0-9_]+$/;
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^[6-9]\d{9}$/;
+
+    // First Name
+    if (!formData.first_name) {
+      newErrors.first_name = "First name is required";
+    } else if (!usernameRegex.test(formData.first_name)) {
+      newErrors.first_name =
+        "Only letters, numbers, underscore allowed. Cannot start/end with _";
+    }
+
+    // Last Name
+    if (!formData.last_name) {
+      newErrors.last_name = "Last name is required";
+    } else if (!usernameRegex.test(formData.last_name)) {
+      newErrors.last_name =
+        "Only letters, numbers, underscore allowed. Cannot start/end with _";
+    }
+    // Email validation
     if (!emailRegex.test(formData.email_id)) {
       newErrors.email_id = "Invalid email format";
     }
@@ -58,6 +77,14 @@ const SignUp = () => {
     // Confirm password validation
     if (formData.password !== formData.confirm_password) {
       newErrors.confirm_password = "Passwords do not match";
+    }
+
+    // Phone Number
+    if (!formData.phone_no) {
+      newErrors.phone_no = "Phone number is required";
+    } else if (!phoneRegex.test(formData.phone_no)) {
+      newErrors.phone_no =
+        "Phone must be 10 digits and start with 6, 7, 8, or 9";
     }
 
     setErrors(newErrors);
@@ -135,10 +162,16 @@ const SignUp = () => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        bgcolor: "#f5f5f5",
+        backgroundImage: `url(${backgroundImage})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+
+        // bgcolor: "#f5f5f5",
+        // background: "linear-gradient(135deg, #e6f4ea, #c8e6d5)",
       }}
     >
-      <Paper elevation={3} sx={{ p: 4, width: 500 }}>
+      <Paper elevation={3} sx={{ p: 4, width: 500, borderRadius: "12px" }}>
         <Typography variant="h5" align="center" gutterBottom fontWeight={600}>
           Sign in or Sign up
         </Typography>

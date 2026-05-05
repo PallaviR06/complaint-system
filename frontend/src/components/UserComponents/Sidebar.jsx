@@ -7,6 +7,7 @@ import AddCircleIcon from "@mui/icons-material/AddCircle";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import ViewListIcon from "@mui/icons-material/ViewList";
 import ContactPageIcon from "@mui/icons-material/ContactPage";
+import FeedbackIcon from "@mui/icons-material/Feedback";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const Sidebar = () => {
@@ -151,6 +152,22 @@ const Sidebar = () => {
           <ContactPageIcon />
           Contact Us
         </Typography>
+        {userData?.role_id === 2 && (
+          <Typography
+            sx={{
+              ...style,
+              background: pathname?.includes("/feedback")
+                ? colors?.selectBackground
+                : "transparent",
+            }}
+            onClick={() => {
+              navigate("/feedback");
+            }}
+          >
+            <FeedbackIcon />
+            Feedback
+          </Typography>
+        )}
       </Stack>
     </Stack>
   );

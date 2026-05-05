@@ -5,6 +5,7 @@ import Sidebar from "./UserComponents/Sidebar";
 import ProfileSettings from "./UserComponents/ProfileSettings";
 import { Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
+import backgroundImage from "../assest/backgroundimage.png";
 
 const Home = () => {
   const { toggleDrawer } = useSelector((state) => state?.complaint);
@@ -16,6 +17,12 @@ const Home = () => {
         <Stack
           width={toggleDrawer ? "calc(100% - 300px)" : "100%"}
           flexShrink={1}
+          sx={{
+            backgroundImage: `url(${backgroundImage})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
         >
           <Outlet />
         </Stack>

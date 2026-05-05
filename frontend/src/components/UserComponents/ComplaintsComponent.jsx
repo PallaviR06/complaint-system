@@ -36,7 +36,7 @@ const ComplaintsComponent = () => {
     victim_age: "",
     state_id: "",
     city_id: "",
-    status: "Pending",
+    status: "Complaint logged",
     main_type: "",
     sub_type: "Other",
   });
@@ -52,8 +52,35 @@ const ComplaintsComponent = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const validate = () => {
+    let newErrors = {};
+
+    // First Name
+    if (!formData.address) {
+      newErrors.address = "Address is required";
+    }
+
+    // Last Name
+    if (!formData.state_id) {
+      newErrors.state_id = "state is required";
+    }
+
+    if (!formData.city_id) {
+      newErrors.city_id = "city is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const isValid = validate();
+
+    if (!isValid) {
+      return;
+    }
     try {
       const res = await axios.post(
         "http://localhost:3000/complaint/add-complaint",
@@ -186,6 +213,7 @@ const ComplaintsComponent = () => {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
+        bgcolor: "#FFFFFF",
       }}
     >
       <Stack
@@ -375,6 +403,8 @@ const ComplaintsComponent = () => {
                   name="address"
                   value={formData.address}
                   onChange={handleChange}
+                  error={!!errors.address}
+                  helperText={errors.address}
                   required
                   sx={{
                     "& .MuiOutlinedInput-root": {
@@ -543,6 +573,8 @@ const ComplaintsComponent = () => {
                   name="state_id"
                   value={formData.state_id}
                   onChange={handleStateChange}
+                  error={!!errors.state_id}
+                  helperText={errors.state_id}
                   sx={{
                     fontSize: "14px",
 
@@ -581,6 +613,8 @@ const ComplaintsComponent = () => {
                   name="city_id"
                   value={formData.city_id}
                   onChange={handleChange}
+                  error={!!errors.city_id}
+                  helperText={errors.city_id}
                   sx={{
                     fontSize: "14px",
 

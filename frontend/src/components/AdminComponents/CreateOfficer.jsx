@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import OfficerComponent from "./OfficerComponent";
 import { useNotification } from "../NotificationContext";
 import colors from "../Colors";
+import backgroundImage from "../../assest/backgroundimage.png";
 
 const CreateOfficer = () => {
   const [formData, setFormData] = useState({
@@ -152,10 +153,19 @@ const CreateOfficer = () => {
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
+        justifyContent: "center",
+        backgroundImage: `url(${backgroundImage})`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        // background: "linear-gradient(135deg, #e6f4ea, #c8e6d5)",
         // alignItems: "center",
       }}
     >
-      <Paper elevation={3} sx={{ p: 4, boxShadow: "none" }}>
+      <Paper
+        elevation={3}
+        sx={{ p: 4, boxShadow: "none", m: "50px", borderRadius: "12px" }}
+      >
         <Typography variant="h4" fontWeight={600}>
           Create Officers
         </Typography>

@@ -82,7 +82,7 @@ const OfficerComponent = () => {
       <Typography mb={2} variant="h4" fontWeight={600}>
         Manage Users
       </Typography>
-      <Paper sx={{ height: 620, width: "100%" }}>
+      <Paper sx={{ height: 620, width: "100%", borderRadius: "12px" }}>
         <DataGrid
           rows={allOfficers}
           columns={columns}
