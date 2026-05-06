@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
+import api from "../../api/axios";
 
 const LoginLogs = () => {
   const [logs, setLogs] = useState([]);
@@ -19,9 +20,7 @@ const LoginLogs = () => {
   const navigate = useNavigate();
 
   const getLogs = async () => {
-    const res = await axios.get(
-      "http://localhost:3000/api/users/get-login-log"
-    );
+    const res = await api.get("/api/users/get-login-log");
     setLogs(res.data.data);
   };
 

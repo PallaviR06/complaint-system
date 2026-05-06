@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import colors from "./Colors";
 import backgroundImage from "../assest/backgroundimage.png";
 import { useNotification } from "./NotificationContext";
+import api from "../api/axios";
 
 const ForgotPass = () => {
   const [step, setStep] = useState(1);
@@ -26,7 +27,7 @@ const ForgotPass = () => {
   // Send OTP
   const sendOtp = async () => {
     try {
-      await axios.post("http://localhost:3000/api/users/send-otp", { email });
+      await api.post("/api/users/send-otp", { email });
       showNotification("OTP sent to your email", "success");
       setStep(2);
     } catch (err) {
@@ -40,7 +41,7 @@ const ForgotPass = () => {
   // Verify OTP
   const verifyOtp = async () => {
     try {
-      await axios.post("http://localhost:3000/api/users/verify-otp", {
+      await api.post("/api/users/verify-otp", {
         email,
         otp,
       });
@@ -54,7 +55,7 @@ const ForgotPass = () => {
   // Reset Password
   const resetPassword = async () => {
     try {
-      await axios.post("http://localhost:3000/api/users/reset-password", {
+      await api.post("/api/users/reset-password", {
         email,
         newPassword,
       });

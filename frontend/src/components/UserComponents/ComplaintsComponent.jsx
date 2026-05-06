@@ -87,7 +87,9 @@ const ComplaintsComponent = () => {
       navigate("/");
     } catch (err) {
       showNotification(
-        err?.response?.data?.message || err?.response?.data?.error || "Failed to submit complaint",
+        err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          "Failed to submit complaint",
         "error"
       );
     }
@@ -114,7 +116,9 @@ const ComplaintsComponent = () => {
           main_type: mainType?.name,
         });
         try {
-          const sub = await api.get(`/complaint/sub-types?main_type_id=${complaintType}`);
+          const sub = await api.get(
+            `/complaint/sub-types?main_type_id=${complaintType}`
+          );
           setGetSubTypes(sub?.data?.data);
         } catch (_) {
           showNotification("Failed to load sub-types", "error");
@@ -146,7 +150,9 @@ const ComplaintsComponent = () => {
       main_type: main_type?.name,
     });
     try {
-      const res = await api.get(`/complaint/sub-types?main_type_id=${e.target.value}`);
+      const res = await api.get(
+        `/complaint/sub-types?main_type_id=${e.target.value}`
+      );
       setGetSubTypes(res?.data?.data);
     } catch (_) {
       showNotification("Failed to load sub-types", "error");
@@ -196,6 +202,7 @@ const ComplaintsComponent = () => {
           boxShadow: "none",
           height: "calc(100svh - 100px)",
           overflow: "auto",
+          width: "calc(100% - 50px)",
         }}
       >
         <Box component="form" onSubmit={handleSubmit} noValidate>
@@ -390,136 +397,139 @@ const ComplaintsComponent = () => {
                 />
               </Stack>
             </Grid>
+            {complaintType === 5 ||
+              (formData?.main_type_id === 5 && (
+                <>
+                  <Grid item xs={4}>
+                    <Stack gap={"6px"}>
+                      <Typography
+                        sx={{
+                          display: "flex",
+                          fontSize: "14px",
+                        }}
+                      >
+                        Victim Name
+                      </Typography>
+                      <TextField
+                        fullWidth
+                        placeholder="Enter victim name"
+                        variant="outlined"
+                        name="victim_name"
+                        value={formData.victim_name}
+                        onChange={handleChange}
+                        required
+                        error={!!errors.victim_name}
+                        helperText={errors.victim_name}
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            height: "40px",
+                            fontSize: "12px",
+                            "& .MuiInputBase-input": {
+                              padding: "0px 10px",
+                            },
+                            borderRadius: "4px",
+                            "& fieldset": {
+                              borderColor: "#ccc",
+                            },
+                            "&:hover fieldset": {
+                              borderColor: "#1976d2",
+                            },
+                            "&.Mui-focused fieldset": {
+                              borderColor: "#1976d2",
+                              borderWidth: "2px",
+                            },
+                          },
+                        }}
+                      />
+                    </Stack>
+                  </Grid>
 
-            <Grid item xs={4}>
-              <Stack gap={"6px"}>
-                <Typography
-                  sx={{
-                    display: "flex",
-                    fontSize: "14px",
-                  }}
-                >
-                  Victim Name
-                </Typography>
-                <TextField
-                  fullWidth
-                  placeholder="Enter victim name"
-                  variant="outlined"
-                  name="victim_name"
-                  value={formData.victim_name}
-                  onChange={handleChange}
-                  required
-                  error={!!errors.victim_name}
-                  helperText={errors.victim_name}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      height: "40px",
-                      fontSize: "12px",
-                      "& .MuiInputBase-input": {
-                        padding: "0px 10px",
-                      },
-                      borderRadius: "4px",
-                      "& fieldset": {
-                        borderColor: "#ccc",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#1976d2",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#1976d2",
-                        borderWidth: "2px",
-                      },
-                    },
-                  }}
-                />
-              </Stack>
-            </Grid>
+                  <Grid item xs={4}>
+                    <Stack gap={"6px"}>
+                      <Typography
+                        sx={{
+                          display: "flex",
+                          fontSize: "14px",
+                        }}
+                      >
+                        Victim Gender
+                      </Typography>
+                      <TextField
+                        fullWidth
+                        placeholder="Enter Gender"
+                        variant="outlined"
+                        name="victim_gender"
+                        required
+                        value={formData.victim_gender}
+                        onChange={handleChange}
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            height: "40px",
+                            fontSize: "12px",
+                            "& .MuiInputBase-input": {
+                              padding: "0px 10px",
+                            },
+                            borderRadius: "4px",
+                            "& fieldset": {
+                              borderColor: "#ccc",
+                            },
+                            "&:hover fieldset": {
+                              borderColor: "#1976d2",
+                            },
+                            "&.Mui-focused fieldset": {
+                              borderColor: "#1976d2",
+                              borderWidth: "2px",
+                            },
+                          },
+                        }}
+                      />
+                    </Stack>
+                  </Grid>
 
-            <Grid item xs={4}>
-              <Stack gap={"6px"}>
-                <Typography
-                  sx={{
-                    display: "flex",
-                    fontSize: "14px",
-                  }}
-                >
-                  Victim Gender
-                </Typography>
-                <TextField
-                  fullWidth
-                  placeholder="Enter Gender"
-                  variant="outlined"
-                  name="victim_gender"
-                  required
-                  value={formData.victim_gender}
-                  onChange={handleChange}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      height: "40px",
-                      fontSize: "12px",
-                      "& .MuiInputBase-input": {
-                        padding: "0px 10px",
-                      },
-                      borderRadius: "4px",
-                      "& fieldset": {
-                        borderColor: "#ccc",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#1976d2",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#1976d2",
-                        borderWidth: "2px",
-                      },
-                    },
-                  }}
-                />
-              </Stack>
-            </Grid>
-
-            <Grid item xs={4}>
-              <Stack gap={"6px"}>
-                <Typography
-                  sx={{
-                    display: "flex",
-                    fontSize: "14px",
-                  }}
-                >
-                  Victim Age
-                </Typography>
-                <TextField
-                  type="number"
-                  fullWidth
-                  placeholder="Enter Age"
-                  variant="outlined"
-                  name="victim_age"
-                  required
-                  value={formData.victim_age}
-                  onChange={handleChange}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      height: "40px",
-                      fontSize: "12px",
-                      "& .MuiInputBase-input": {
-                        padding: "0px 10px",
-                      },
-                      borderRadius: "4px",
-                      "& fieldset": {
-                        borderColor: "#ccc",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#1976d2",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#1976d2",
-                        borderWidth: "2px",
-                      },
-                    },
-                  }}
-                />
-              </Stack>
-            </Grid>
-
+                  <Grid item xs={4}>
+                    <Stack gap={"6px"}>
+                      <Typography
+                        sx={{
+                          display: "flex",
+                          fontSize: "14px",
+                        }}
+                      >
+                        Victim Age
+                      </Typography>
+                      <TextField
+                        type="number"
+                        fullWidth
+                        placeholder="Enter Age"
+                        variant="outlined"
+                        name="victim_age"
+                        required
+                        value={formData.victim_age}
+                        onChange={handleChange}
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            height: "40px",
+                            fontSize: "12px",
+                            "& .MuiInputBase-input": {
+                              padding: "0px 10px",
+                            },
+                            borderRadius: "4px",
+                            "& fieldset": {
+                              borderColor: "#ccc",
+                            },
+                            "&:hover fieldset": {
+                              borderColor: "#1976d2",
+                            },
+                            "&.Mui-focused fieldset": {
+                              borderColor: "#1976d2",
+                              borderWidth: "2px",
+                            },
+                          },
+                        }}
+                      />
+                    </Stack>
+                  </Grid>
+                </>
+              ))}
             <Grid item xs={6}>
               <Stack gap={"6px"}>
                 <Typography

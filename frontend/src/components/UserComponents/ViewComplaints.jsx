@@ -7,6 +7,8 @@ import ViewUserComplaint from "../OfficerComponets/ViewUserComplaint";
 const ViewComplaints = () => {
   const [getAllComplaints, setGetAllComplaints] = useState([]);
   const [open, setOpen] = useState(null);
+  const userData = JSON.parse(localStorage.getItem("user"));
+
   const [viewData, setViewData] = useState();
   const getAllUserComplaints = async () => {
     try {

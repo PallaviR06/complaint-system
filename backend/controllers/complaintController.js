@@ -85,9 +85,9 @@ exports.getAllComplaints = async (req, res, next) => {
     const isPrivileged = role_id === 1 || role_id === 3;
 
     const result = isPrivileged
-      ? await pool.query("SELECT * FROM complaints ORDER BY complaint_id DESC")
+      ? await pool.query("SELECT * FROM complaints ORDER BY id DESC")
       : await pool.query(
-          "SELECT * FROM complaints WHERE user_id = $1 ORDER BY complaint_id DESC",
+          "SELECT * FROM complaints WHERE user_id = $1 ORDER BY id DESC",
           [user_id]
         );
 

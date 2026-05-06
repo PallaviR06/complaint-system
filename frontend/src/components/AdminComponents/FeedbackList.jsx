@@ -18,6 +18,7 @@ import {
 import axios from "axios";
 import colors from "../Colors";
 import CloseIcon from "@mui/icons-material/Close";
+import api from "../../api/axios";
 
 const FeedbackList = () => {
   const [feedbacks, setFeedbacks] = useState([]);
@@ -25,9 +26,7 @@ const FeedbackList = () => {
 
   const getFeedback = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:3000/api/users/get-feedback"
-      );
+      const res = await api.get("/api/users/get-feedback");
       setFeedbacks(res.data.data);
     } catch (err) {
       console.log(err);

@@ -12,6 +12,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
+import api from "../../api/axios";
 
 const ComplaintStatusLog = () => {
   const [logs, setLogs] = useState([]);
@@ -19,9 +20,7 @@ const ComplaintStatusLog = () => {
   const navigate = useNavigate();
 
   const fetchLogs = async () => {
-    const res = await axios.get(
-      `http://localhost:3000/complaint/complaint-status-log`
-    );
+    const res = await api.get(`/complaint/complaint-status-log`);
     setLogs(res.data.data);
   };
 

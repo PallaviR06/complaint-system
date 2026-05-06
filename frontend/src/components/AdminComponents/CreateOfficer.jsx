@@ -27,6 +27,7 @@ const CreateOfficer = () => {
     country: "India",
     state: "",
     city: "",
+    phone_no: "",
   });
   const [getAllStates, setGetAllStates] = useState([]);
   const [getAllCities, setGetAllCities] = useState([]);
@@ -112,6 +113,7 @@ const CreateOfficer = () => {
         country: "India",
         state: "",
         city: "",
+        phone_no: "",
       });
       setState();
       setCity();
@@ -330,19 +332,19 @@ const CreateOfficer = () => {
                     fontSize: "14px",
                   }}
                 >
-                  Country
+                  Phone No
                 </Typography>
                 <TextField
                   fullWidth
                   placeholder="Select Country"
                   variant="outlined"
-                  name="country"
-                  value={formData.country}
+                  type="number"
+                  name="phone_no"
+                  value={formData.phone_no}
                   onChange={handleChange}
-                  error={!!errors.country}
-                  helperText={errors.country}
+                  error={!!errors.phone_no}
+                  helperText={errors.phone_no}
                   required
-                  disabled={true}
                   sx={{
                     "& .MuiOutlinedInput-root": {
                       height: "40px",

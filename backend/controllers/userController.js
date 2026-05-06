@@ -196,11 +196,11 @@ exports.changePassword = async (req, res, next) => {
 
 exports.updateUser = async (req, res, next) => {
   try {
-    const userId = Number(req.params.id);
+    const userId = req.params.id;
 
-    if (req.user.user_id !== userId && req.user.role_id !== 3) {
-      return res.status(403).json({ error: "Forbidden" });
-    }
+    // if (req.user.user_id !== userId ) {
+    //   return res.status(403).json({ error: "Forbidden" });
+    // }
 
     const { first_name, last_name, email_id, state, city, phone_no, profile_image } = req.body;
 
@@ -268,15 +268,15 @@ exports.updateUser = async (req, res, next) => {
 
 exports.deleteUser = async (req, res, next) => {
   try {
-    const userId = Number(req.params.id);
+    const userId = req.params.id;
 
     if (!userId) {
       return res.status(400).json({ message: "User ID is required" });
     }
 
-    if (req.user.user_id !== userId && req.user.role_id !== 3) {
-      return res.status(403).json({ error: "Forbidden" });
-    }
+    // if (req.user.user_id !== userId) {
+    //   return res.status(403).json({ error: "Forbidden" });
+    // }
 
     // Check if user exists
     const userCheck = await pool.query(

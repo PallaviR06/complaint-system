@@ -17,6 +17,7 @@ import colors from "../Colors";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
+import api from "../../api/axios";
 
 const ViewUserComplaint = ({
   open,
@@ -123,7 +124,7 @@ const ViewUserComplaint = ({
               onClick={async () => {
                 if (complaintData?.status === "Discarded") return;
                 try {
-                  await axios.put("http://localhost:3000/complaint/status", {
+                  await api.put("/complaint/status", {
                     id: complaintData.id,
                     status:
                       complaintData?.status === "Received"
@@ -263,18 +264,15 @@ const ViewUserComplaint = ({
                   disabled={!reason}
                   onClick={async () => {
                     try {
-                      await axios.put(
-                        "http://localhost:3000/complaint/status",
-                        {
-                          id: complaintData.id,
-                          status: "Discarded",
-                          discard_reason: reason,
-                          officer_username:
-                            complaintData.first_name +
-                            " " +
-                            complaintData.last_name,
-                        }
-                      );
+                      await api.put("/complaint/status", {
+                        id: complaintData.id,
+                        status: "Discarded",
+                        discard_reason: reason,
+                        officer_username:
+                          complaintData.first_name +
+                          " " +
+                          complaintData.last_name,
+                      });
 
                       handleClose();
                       setAnchorEl();

@@ -431,15 +431,12 @@ const DashBoard = () => {
                       setViewData(item);
                       if (item?.status === "Complaint logged") {
                         try {
-                          await axios.put(
-                            "http://localhost:3000/complaint/status",
-                            {
-                              id: item.id,
-                              status: "Received",
-                              officer_username:
-                                item.first_name + " " + item.last_name,
-                            }
-                          );
+                          await api.put("/complaint/status", {
+                            id: item.id,
+                            status: "Received",
+                            officer_username:
+                              item.first_name + " " + item.last_name,
+                          });
 
                           setOpen(true);
                           setViewData({ ...item, status: "Received" });
