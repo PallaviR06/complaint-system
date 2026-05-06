@@ -14,7 +14,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import axios from "axios";
+import api from "../../api/axios";
 import React, { useEffect, useState } from "react";
 import { useNotification } from "../NotificationContext";
 import colors from "../Colors";
@@ -44,7 +44,7 @@ const EditOfficerDetails = ({
         email_id: editData?.email_id,
         state: editData?.state,
         city: editData?.city,
-        phone_no: editData?.phone_no,
+        country: editData?.country,
       });
     }
   }, [editData]);
@@ -80,12 +80,9 @@ const EditOfficerDetails = ({
     }
 
     try {
-      const res = await axios.put(
-        `http://localhost:3000/api/users/update-user/${editData?.user_id}`,
-        {
-          ...formData,
-        }
-      );
+      const res = await api.put(`/api/users/update-user/${editData?.user_id}`, {
+        ...formData,
+      });
 
       showNotification(res?.data?.message, "success");
       const data = allOfficers?.map((i) =>
@@ -109,7 +106,10 @@ const EditOfficerDetails = ({
       setCity();
       handleClose();
     } catch (err) {
-      console.error("Error:", err);
+      showNotification(
+        err?.response?.data?.error || "Failed to update officer",
+        "error"
+      );
     }
   };
 
@@ -121,17 +121,10 @@ const EditOfficerDetails = ({
     });
     setState(e.target.value);
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/cities/${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get(`/complaint/cities/${e.target.value}`);
       setGetAllCities(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load cities", "error");
     }
   };
 
@@ -146,44 +139,26 @@ const EditOfficerDetails = ({
 
   const getAllState = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/complaint/state", {
-        headers: {
-          Authorization: `Bearer ${userData?.access_token}`,
-        },
-      });
+      const res = await api.get("/complaint/state");
       setGetAllStates(res?.data?.data);
       if (editData) {
-        // 🔹 Find state by name
         const findState = res?.data?.data.find(
           (i) => i?.state_name === editData?.state
         );
 
         if (findState) {
           setState(findState.state_id);
-
-          // 🔹 Load cities for that state
-          const cityRes = await axios.get(
-            `http://localhost:3000/complaint/cities/${findState.state_id}`,
-            {
-              headers: {
-                Authorization: `Bearer ${userData?.access_token}`,
-              },
-            }
-          );
-
+          const cityRes = await api.get(`/complaint/cities/${findState.state_id}`);
           const cities = cityRes?.data?.data;
           setGetAllCities(cities);
-
-          // 🔹 Find city by name
           const findCity = cities.find((c) => c?.city_name === editData?.city);
-
           if (findCity) {
             setCity(findCity.city_id);
           }
         }
       }
-    } catch (err) {
-      console.error("Error:", err);
+    } catch (_) {
+      showNotification("Failed to load location data", "error");
     }
   };
 
@@ -191,19 +166,9 @@ const EditOfficerDetails = ({
     getAllState();
   }, [editData]);
   return (
-    <Dialog
-      open={open}
-      onClose={handleClose}
-      maxWidth="xs"
-      fullWidth
-      sx={{
-        " .MuiPaper-root": {
-          borderRadius: "12px",
-        },
-      }}
-    >
+    <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
       <DialogTitle sx={{ fontSize: "20px", fontWeight: 500 }}>
-        Edit Users Details
+        Edit Officer
       </DialogTitle>
       <Paper elevation={3} sx={{ boxShadow: "none" }}>
         <Box component="form" onSubmit={handleSubmit} noValidate>
@@ -356,17 +321,17 @@ const EditOfficerDetails = ({
                       fontSize: "14px",
                     }}
                   >
-                    Phone No
+                    Country
                   </Typography>
                   <TextField
                     fullWidth
-                    placeholder="Enter Phone No"
+                    placeholder="Select Country"
                     variant="outlined"
-                    name="phone_no"
-                    value={formData.phone_no}
+                    name="country"
+                    value={formData.country}
                     onChange={handleChange}
-                    error={!!errors.phone_no}
-                    helperText={errors.phone_no}
+                    error={!!errors.country}
+                    helperText={errors.country}
                     required
                     sx={{
                       "& .MuiOutlinedInput-root": {
@@ -478,10 +443,8 @@ const EditOfficerDetails = ({
                 textTransform: "none",
                 px: "24px",
                 color: colors?.primary,
-                border: `1px solid transparent`,
                 "&:hover": {
-                  border: `1px solid ${colors?.primary}`,
-                  background: "transparent",
+                  background: colors?.hoverBackground,
                 },
               }}
               onClick={handleClose}

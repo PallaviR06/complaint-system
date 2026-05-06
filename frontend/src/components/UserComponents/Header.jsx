@@ -2,10 +2,9 @@ import React from "react";
 import { IconButton, Stack, Typography } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import colors from "../Colors";
-import { setToggleDrawer } from "../../Redux/Slice/ComplaintSlice";
+import { reset, setToggleDrawer } from "../../Redux/Slice/ComplaintSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -50,7 +49,7 @@ const Header = () => {
           <MenuIcon className="menu-icon" />
         </IconButton>
         <Typography color={colors?.whiteColor}>
-          Civic Registration Portal
+          Complaint Management System
         </Typography>
       </Stack>
       <IconButton
@@ -66,19 +65,10 @@ const Header = () => {
             background: colors?.hoverBackground,
           },
         }}
-        onClick={async () => {
-          try {
-            const userData = JSON.parse(localStorage.getItem("user"));
-
-            await axios.post("http://localhost:3000/api/users/logout", {
-              user_id: userData?.user_id,
-            });
-          } catch (err) {
-            console.log("Logout log error", err);
-          } finally {
-            localStorage.removeItem("user");
-            navigate("/login");
-          }
+        onClick={() => {
+          localStorage.removeItem("user");
+          dispatch(reset());
+          navigate("/login");
         }}
       >
         Logout

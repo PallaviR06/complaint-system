@@ -7,12 +7,11 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import axios from "axios";
+import api from "../api/axios";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useNotification } from "./NotificationContext";
 import colors from "./Colors";
-import backgroundImage from "../assest/backgroundimage.png";
 
 const Login = () => {
   const { showNotification } = useNotification();
@@ -57,16 +56,21 @@ const Login = () => {
     }
 
     try {
-      const res = await axios.post("http://localhost:3000/api/users/login", {
-        ...formData,
-      });
+      const res = await api.post("/api/users/login", { ...formData });
 
-      console.log("Success:", res?.data?.data);
-      localStorage?.setItem("user", JSON.stringify(res?.data?.data));
+      const stored = res?.data?.data;
+      const safeUser = stored
+        ? (() => {
+            const { password: _pw, ...rest } = stored;
+            return rest;
+          })()
+        : null;
+      if (safeUser) {
+        localStorage.setItem("user", JSON.stringify(safeUser));
+      }
       navigate("/");
-      showNotification("Login successful ✅", "success");
+      showNotification("Login successful", "success");
     } catch (err) {
-      console.error("Error:", err);
       showNotification(
         err.response?.data?.error || "Something went wrong",
         "error"
@@ -80,15 +84,10 @@ const Login = () => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        // bgcolor: "#f5f5f5",
-        // background: "linear-gradient(135deg, #e6f4ea, #c8e6d5)",
+        bgcolor: "#f5f5f5",
       }}
     >
-      <Paper elevation={3} sx={{ p: 4, width: 500, borderRadius: "12px" }}>
+      <Paper elevation={3} sx={{ p: 4, width: 500 }}>
         <Typography variant="h5" align="center" gutterBottom fontWeight={600}>
           Sign in or Sign up
         </Typography>
@@ -209,23 +208,6 @@ const Login = () => {
                 helperText={errors.password}
                 required
               /> */}
-            </Grid>
-            <Grid item xs={12} sx={{ width: "100%" }}>
-              <Typography
-                sx={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  fontSize: "12px",
-                  color: "blue",
-                  cursor: "pointer",
-                  "&:hover": {
-                    textDecoration: "underline",
-                  },
-                }}
-                onClick={() => navigate("/forgot-password")}
-              >
-                Forgot Password
-              </Typography>
             </Grid>
 
             <Grid item xs={12}>

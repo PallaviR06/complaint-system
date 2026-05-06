@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api/axios";
 import {
   Box,
   Button,
@@ -14,7 +14,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import colors from "./Colors";
 import { useNotification } from "./NotificationContext";
-import backgroundImage from "../assest/backgroundimage.png";
 
 const SignUp = () => {
   const [formData, setFormData] = useState({
@@ -45,26 +44,8 @@ const SignUp = () => {
   const validate = () => {
     let newErrors = {};
 
-    const usernameRegex = /^(?!_)(?!.*_$)[A-Za-z0-9_]+$/;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^[6-9]\d{9}$/;
-
-    // First Name
-    if (!formData.first_name) {
-      newErrors.first_name = "First name is required";
-    } else if (!usernameRegex.test(formData.first_name)) {
-      newErrors.first_name =
-        "Only letters, numbers, underscore allowed. Cannot start/end with _";
-    }
-
-    // Last Name
-    if (!formData.last_name) {
-      newErrors.last_name = "Last name is required";
-    } else if (!usernameRegex.test(formData.last_name)) {
-      newErrors.last_name =
-        "Only letters, numbers, underscore allowed. Cannot start/end with _";
-    }
     // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email_id)) {
       newErrors.email_id = "Invalid email format";
     }
@@ -77,14 +58,6 @@ const SignUp = () => {
     // Confirm password validation
     if (formData.password !== formData.confirm_password) {
       newErrors.confirm_password = "Passwords do not match";
-    }
-
-    // Phone Number
-    if (!formData.phone_no) {
-      newErrors.phone_no = "Phone number is required";
-    } else if (!phoneRegex.test(formData.phone_no)) {
-      newErrors.phone_no =
-        "Phone must be 10 digits and start with 6, 7, 8, or 9";
     }
 
     setErrors(newErrors);
@@ -101,18 +74,18 @@ const SignUp = () => {
     }
 
     try {
-      const res = await axios.post(
-        "http://localhost:3000/api/users/create-user",
-        {
-          ...formData,
-          role_id: 2,
-        }
-      );
+      const res = await api.post("/api/users/create-user", {
+        ...formData,
+        role_id: 2,
+      });
 
       showNotification(res?.data?.message, "success");
       navigate("/login");
     } catch (err) {
-      console.error("Error:", err);
+      showNotification(
+        err.response?.data?.error || "Sign up failed",
+        "error"
+      );
     }
   };
 
@@ -124,12 +97,10 @@ const SignUp = () => {
     });
     setState(e.target.value);
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/cities/${e.target.value}`
-      );
+      const res = await api.get(`/complaint/cities/${e.target.value}`);
       setGetAllCities(res?.data?.data);
     } catch (error) {
-      console.log(error);
+      showNotification("Failed to load cities", "error");
     }
   };
 
@@ -144,10 +115,10 @@ const SignUp = () => {
 
   const getAllState = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/complaint/state", {});
+      const res = await api.get("/complaint/state");
       setGetAllStates(res?.data?.data);
     } catch (err) {
-      console.error("Error:", err);
+      showNotification("Failed to load states", "error");
     }
   };
 
@@ -162,16 +133,10 @@ const SignUp = () => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-
-        // bgcolor: "#f5f5f5",
-        // background: "linear-gradient(135deg, #e6f4ea, #c8e6d5)",
+        bgcolor: "#f5f5f5",
       }}
     >
-      <Paper elevation={3} sx={{ p: 4, width: 500, borderRadius: "12px" }}>
+      <Paper elevation={3} sx={{ p: 4, width: 500 }}>
         <Typography variant="h5" align="center" gutterBottom fontWeight={600}>
           Sign in or Sign up
         </Typography>

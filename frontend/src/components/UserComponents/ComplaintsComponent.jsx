@@ -13,7 +13,7 @@ import {
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import colors from "../Colors";
-import axios from "axios";
+import api from "../../api/axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { useNotification } from "../NotificationContext";
@@ -36,7 +36,7 @@ const ComplaintsComponent = () => {
     victim_age: "",
     state_id: "",
     city_id: "",
-    status: "Complaint logged",
+    status: "Pending",
     main_type: "",
     sub_type: "Other",
   });
@@ -52,77 +52,36 @@ const ComplaintsComponent = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const validate = () => {
-    let newErrors = {};
-
-    // First Name
-    if (!formData.address) {
-      newErrors.address = "Address is required";
-    }
-
-    // Last Name
-    if (!formData.state_id) {
-      newErrors.state_id = "state is required";
-    }
-
-    if (!formData.city_id) {
-      newErrors.city_id = "city is required";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    const isValid = validate();
-
-    if (!isValid) {
+    if (!formData.date || !formData.main_type_id || !formData.state_id || !formData.city_id || !formData.victim_name) {
+      showNotification("Please fill in all required fields", "error");
       return;
     }
     try {
-      const res = await axios.post(
-        "http://localhost:3000/complaint/add-complaint",
-        {
-          ...formData,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.post("/complaint/add-complaint", { ...formData });
       showNotification(res?.data?.message, "success");
       navigate("/");
     } catch (err) {
-      console.error("Error:", err);
+      showNotification(
+        err?.response?.data?.message || err?.response?.data?.error || "Failed to submit complaint",
+        "error"
+      );
     }
   };
 
   const getAllState = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/complaint/state", {
-        headers: {
-          Authorization: `Bearer ${userData?.access_token}`,
-        },
-      });
+      const res = await api.get("/complaint/state");
       setGetAllStates(res?.data?.data);
     } catch (err) {
-      console.error("Error:", err);
+      showNotification("Failed to load states", "error");
     }
   };
 
   const getAllComplaints = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:3000/complaint/main-types",
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get("/complaint/main-types");
       setGetMainTypes(res?.data?.data);
       if (complaintType) {
         const mainType = res?.data?.data?.find((i) => i?.id === complaintType);
@@ -132,21 +91,14 @@ const ComplaintsComponent = () => {
           main_type: mainType?.name,
         });
         try {
-          const res = await axios.get(
-            `http://localhost:3000/complaint/sub-types?main_type_id=${complaintType}`,
-            {
-              headers: {
-                Authorization: `Bearer ${userData?.access_token}`,
-              },
-            }
-          );
-          setGetSubTypes(res?.data?.data);
-        } catch (error) {
-          console.log(error);
+          const sub = await api.get(`/complaint/sub-types?main_type_id=${complaintType}`);
+          setGetSubTypes(sub?.data?.data);
+        } catch (_) {
+          showNotification("Failed to load sub-types", "error");
         }
       }
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load main types", "error");
     }
   };
 
@@ -156,17 +108,10 @@ const ComplaintsComponent = () => {
       state_id: e.target.value,
     });
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/cities/${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get(`/complaint/cities/${e.target.value}`);
       setGetAllCities(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load cities", "error");
     }
   };
 
@@ -178,17 +123,10 @@ const ComplaintsComponent = () => {
       main_type: main_type?.name,
     });
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/sub-types?main_type_id=${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get(`/complaint/sub-types?main_type_id=${e.target.value}`);
       setGetSubTypes(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load sub-types", "error");
     }
   };
 
@@ -213,7 +151,6 @@ const ComplaintsComponent = () => {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        bgcolor: "#FFFFFF",
       }}
     >
       <Stack
@@ -403,8 +340,6 @@ const ComplaintsComponent = () => {
                   name="address"
                   value={formData.address}
                   onChange={handleChange}
-                  error={!!errors.address}
-                  helperText={errors.address}
                   required
                   sx={{
                     "& .MuiOutlinedInput-root": {
@@ -573,8 +508,6 @@ const ComplaintsComponent = () => {
                   name="state_id"
                   value={formData.state_id}
                   onChange={handleStateChange}
-                  error={!!errors.state_id}
-                  helperText={errors.state_id}
                   sx={{
                     fontSize: "14px",
 
@@ -613,8 +546,6 @@ const ComplaintsComponent = () => {
                   name="city_id"
                   value={formData.city_id}
                   onChange={handleChange}
-                  error={!!errors.city_id}
-                  helperText={errors.city_id}
                   sx={{
                     fontSize: "14px",
 

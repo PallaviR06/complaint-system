@@ -4,8 +4,9 @@ const ContactComponent = () => {
   return (
     <div
       style={{
+        maxWidth: "800px",
+        margin: "40px auto",
         padding: "20px",
-        height: "calc(100% - 48px)",
         fontFamily: "Arial, sans-serif",
       }}
     >
@@ -28,9 +29,9 @@ const ContactComponent = () => {
           boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
         }}
       >
-        <h2>About Civic Registration Portal</h2>
+        <h2>About Complaint Management System</h2>
         <p>
-          Our Civic Registration Portal allows users to register complaints,
+          Our Complaint Management System allows users to register complaints,
           track their status, and get timely updates. It improves transparency
           and helps authorities resolve issues efficiently.
         </p>
@@ -49,15 +50,15 @@ const ContactComponent = () => {
         <h2>Contact Information</h2>
 
         <p>
-          📞 <strong>Phone:</strong> +91 98983 83290
+          📞 <strong>Phone:</strong> +91 98765 67899
         </p>
 
         <p>
-          📧 <strong>Email:</strong> harshrandheshiya@gmail.com
+          📧 <strong>Email:</strong> support@cms.com
         </p>
 
         <p>
-          📍 <strong>Address:</strong> Gujarat, Surat
+          📍 <strong>Address:</strong> India
         </p>
       </div>
     </div>

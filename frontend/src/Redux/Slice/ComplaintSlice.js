@@ -32,19 +32,18 @@ const complaintSlice = createSlice({
     setComplaintType: (state, action) => {
       state.complaintType = action.payload;
     },
+    reset: () => initialState,
   },
 });
 
 // export actions
 export const {
   addComplaint,
-  removeComplaint,
-  setLoading,
-  setError,
   setToggleDrawer,
   setState,
   setCities,
   setComplaintType,
+  reset,
 } = complaintSlice.actions;
 
 // export reducer

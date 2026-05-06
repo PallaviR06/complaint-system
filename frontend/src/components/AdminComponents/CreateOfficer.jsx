@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../api/axios";
 import {
   Box,
   Button,
@@ -14,8 +14,6 @@ import {
 import { useNavigate } from "react-router-dom";
 import OfficerComponent from "./OfficerComponent";
 import { useNotification } from "../NotificationContext";
-import colors from "../Colors";
-import backgroundImage from "../../assest/backgroundimage.png";
 
 const CreateOfficer = () => {
   const [formData, setFormData] = useState({
@@ -51,17 +49,10 @@ const CreateOfficer = () => {
     });
     setState(e.target.value);
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/cities/${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get(`/complaint/cities/${e.target.value}`);
       setGetAllCities(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load cities", "error");
     }
   };
 
@@ -104,13 +95,10 @@ const CreateOfficer = () => {
     }
 
     try {
-      const res = await axios.post(
-        "http://localhost:3000/api/users/create-user",
-        {
-          ...formData,
-          role_id: 1,
-        }
-      );
+      const res = await api.post("/api/users/create-user", {
+        ...formData,
+        role_id: 1,
+      });
 
       showNotification(res?.data?.message, "success");
       setFormData({
@@ -126,20 +114,19 @@ const CreateOfficer = () => {
       setState();
       setCity();
     } catch (err) {
-      console.error("Error:", err);
+      showNotification(
+        err?.response?.data?.error || "Failed to create officer",
+        "error"
+      );
     }
   };
 
   const getAllState = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/complaint/state", {
-        headers: {
-          Authorization: `Bearer ${userData?.access_token}`,
-        },
-      });
+      const res = await api.get("/complaint/state");
       setGetAllStates(res?.data?.data);
-    } catch (err) {
-      console.error("Error:", err);
+    } catch (_) {
+      showNotification("Failed to load states", "error");
     }
   };
 
@@ -153,19 +140,10 @@ const CreateOfficer = () => {
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
-        justifyContent: "center",
-        backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        // background: "linear-gradient(135deg, #e6f4ea, #c8e6d5)",
         // alignItems: "center",
       }}
     >
-      <Paper
-        elevation={3}
-        sx={{ p: 4, boxShadow: "none", m: "50px", borderRadius: "12px" }}
-      >
+      <Paper elevation={3} sx={{ p: 4, boxShadow: "none" }}>
         <Typography variant="h4" fontWeight={600}>
           Create Officers
         </Typography>
@@ -487,10 +465,6 @@ const CreateOfficer = () => {
                     textTransform: "none",
                     width: "max-content",
                     px: "32px",
-                    bgcolor: colors?.primary,
-                    "&:hover": {
-                      bgcolor: colors?.darkBackground,
-                    },
                   }}
                 >
                   Create Officer
