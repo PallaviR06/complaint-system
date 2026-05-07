@@ -62,6 +62,70 @@ exports.createUser = async (req, res, next) => {
     const result = await pool.query(query, values);
     const { password: _pw, access_token: _at, refresh_token: _rt, ...safeUser } = result.rows[0];
 
+    if(role_id === 1) {
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: "harshrandheshiya@gmail.com",
+          pass: "xflrkoovykgaahzi",
+        },
+      });
+    
+      await transporter.sendMail({
+        from: "harshrandheshiya@gmail.com",
+        to: email_id,
+        subject: "Officer Account Created Successfully",
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <h2 style="color: #2563eb;">Civic Registration Portal</h2>
+      
+            <p>Hello Officer,</p>
+      
+            <p>Your account has been created successfully by the admin.</p>
+      
+            <div style="
+              background: #f3f4f6;
+              padding: 15px;
+              border-radius: 8px;
+              margin-top: 20px;
+            ">
+              <h3>Login Details</h3>
+      
+              <p>
+                <strong>Email:</strong> ${email_id}
+              </p>
+      
+              <p>
+                <strong>Password:</strong> CMS@123
+              </p>
+            </div>
+      
+            <div style="
+              background: #eff6ff;
+              padding: 15px;
+              border-radius: 8px;
+              margin-top: 20px;
+            ">
+              <h3>Admin Details</h3>
+      
+              <p>
+                <strong>Admin Email:</strong> harshrandheshiya@gmail.com
+              </p>
+      
+              <p>
+                <strong>Admin Contact:</strong> +91 9876543258
+              </p>
+            </div>
+      
+            <p style="margin-top: 20px;">
+              Please login and change your password after first login.
+            </p>
+      
+            <p>Thank You,<br/>CMS Team</p>
+          </div>
+        `,
+      });
+    }
     res.status(201).json({
       message: "User created successfully",
       data: safeUser,
@@ -301,73 +365,85 @@ exports.deleteUser = async (req, res, next) => {
 };
 
 exports.sendOtp = async (req, res) => {
-  const { email } = req.body;
-
-  const user = await pool.query("SELECT * FROM users WHERE email_id=$1", [email]);
-
-  if (user.rows.length === 0) {
-    return res.status(404).json({ message: "User not found" });
+  try {
+    const { email } = req.body;
+  
+    const user = await pool.query("SELECT * FROM users WHERE email_id=$1", [email]);
+  
+    if (user.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+  
+    const otp = Math.floor(100000 + Math.random() * 900000); // 6 digit
+    const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
+  
+    await pool.query(
+      "UPDATE users SET otp=$1, otp_expiry=$2 WHERE email_id=$3",
+      [otp, expiry, email]
+    );
+  
+    // Mail Config
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: "harshrandheshiya@gmail.com",
+        pass: "xflrkoovykgaahzi",
+      },
+    });
+  
+    await transporter.sendMail({
+      from: "harshrandheshiya@gmail.com",
+      to: email,
+      subject: "Password Reset OTP",
+      text: `Your OTP is ${otp}`,
+    });
+  
+    res.json({ message: "OTP sent successfully" });
+  } catch (error) {
+    next(error)
   }
-
-  const otp = Math.floor(100000 + Math.random() * 900000); // 6 digit
-  const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
-
-  await pool.query(
-    "UPDATE users SET otp=$1, otp_expiry=$2 WHERE email_id=$3",
-    [otp, expiry, email]
-  );
-
-  // Mail Config
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: "harshrandheshiya@gmail.com",
-      pass: "xflrkoovykgaahzi",
-    },
-  });
-
-  await transporter.sendMail({
-    from: "harshrandheshiya@gmail.com",
-    to: email,
-    subject: "Password Reset OTP",
-    text: `Your OTP is ${otp}`,
-  });
-
-  res.json({ message: "OTP sent successfully" });
 };
 
 exports.verifyOtp = async (req, res) => {
-  const { email, otp } = req.body;
-
-  const user = await pool.query(
-    "SELECT * FROM users WHERE email_id=$1",
-    [email]
-  );
-
-  if (user.rows.length === 0) {
-    return res.status(404).json({ message: "User not found" });
+  try {
+    const { email, otp } = req.body;
+  
+    const user = await pool.query(
+      "SELECT * FROM users WHERE email_id=$1",
+      [email]
+    );
+  
+    if (user.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+  
+    const dbUser = user.rows[0];
+  
+    if (dbUser.otp !== otp || new Date() > dbUser.otp_expiry) {
+      return res.status(400).json({ message: "Invalid or expired OTP" });
+    }
+  
+    res.json({ message: "OTP verified" });
+  } catch (error) {
+    next(error)
   }
-
-  const dbUser = user.rows[0];
-
-  if (dbUser.otp !== otp || new Date() > dbUser.otp_expiry) {
-    return res.status(400).json({ message: "Invalid or expired OTP" });
-  }
-
-  res.json({ message: "OTP verified" });
 };
 
 exports.resetPassword = async (req, res) => {
-  const { email, newPassword } = req.body;
-
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-  await pool.query(
-    "UPDATE users SET password=$1, otp=NULL, otp_expiry=NULL WHERE email_id=$2",
-    [hashedPassword, email]
-  );
-
-  res.json({ message: "Password updated successfully" });
+  try {
+    const { email, newPassword } = req.body;
+  
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+  
+    await pool.query(
+      "UPDATE users SET password=$1, otp=NULL, otp_expiry=NULL WHERE email_id=$2",
+      [hashedPassword, email]
+    );
+  
+    res.json({ message: "Password updated successfully" });
+  } catch (error) {
+    next(error)
+  }
 };
 
 exports.createFeedback = async (req, res) => {
