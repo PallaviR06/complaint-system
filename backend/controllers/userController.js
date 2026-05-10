@@ -96,7 +96,7 @@ exports.createUser = async (req, res, next) => {
               </p>
       
               <p>
-                <strong>Password:</strong> CMS@123
+                <strong>Password:</strong> CRP@123
               </p>
             </div>
       
@@ -135,7 +135,68 @@ exports.createUser = async (req, res, next) => {
   }
 };
 
-exports.loginUser = async (req, res, next) => {
+// exports.loginUser = async (req, res, next) => {
+//   try {
+//     const { error } = loginSchema.validate(req.body);
+//     if (error)
+//       return res.status(400).json({ error: error.details[0].message });
+
+//     const { email_id, password } = req.body;
+
+//     const userResult = await pool.query(
+//       "SELECT * FROM users WHERE email_id = $1",
+//       [email_id]
+//     );
+
+//     if (userResult.rows.length === 0) {
+//       return res.status(400).json({ error: "User not found" });
+//     }
+
+//     const user = userResult.rows[0];
+
+//     const isMatch = await bcrypt.compare(password, user.password);
+
+//     if (!isMatch) {
+//       return res.status(400).json({ error: "Invalid email or password" });
+//     }
+
+//     const accessToken = jwt.sign(
+//       { id: user.user_id, email: user.email_id },
+//       ACCESS_SECRET,
+//       { expiresIn: ACCESS_TTL }
+//     );
+
+//     const refreshToken = jwt.sign(
+//       { id: user.user_id },
+//       REFRESH_SECRET,
+//       { expiresIn: REFRESH_TTL }
+//     );
+
+//     await pool.query(
+//       `UPDATE users
+//        SET access_token = $1, refresh_token = $2
+//        WHERE user_id = $3`,
+//       [accessToken, refreshToken, user.user_id]
+//     );
+//     if(user?.role_id === 1){
+//       await pool.query(
+//         "INSERT INTO login_log (username, appearance) VALUES ($1, $2)",
+//         [`${user.first_name} ${user.last_name}`, "login"]
+//       );
+//     }
+
+//     // Omit password here for security reasons
+//     const { password: _pw, ...safeUser } = user;
+//     res.json({
+//       message: "Login successful",
+//       data: safeUser
+//     });
+//   } catch (err) {
+//     next(err);
+//   }
+// }
+
+exports.loginUser = async (req, res) => {
   try {
     const { error } = loginSchema.validate(req.body);
     if (error)
@@ -160,21 +221,24 @@ exports.loginUser = async (req, res, next) => {
       return res.status(400).json({ error: "Invalid email or password" });
     }
 
+    // 🔐 Access Token (short expiry)
     const accessToken = jwt.sign(
       { id: user.user_id, email: user.email_id },
       ACCESS_SECRET,
       { expiresIn: ACCESS_TTL }
     );
 
+    // 🔄 Refresh Token (long expiry)
     const refreshToken = jwt.sign(
       { id: user.user_id },
       REFRESH_SECRET,
       { expiresIn: REFRESH_TTL }
     );
 
+    // Save tokens in DB
     await pool.query(
-      `UPDATE users
-       SET access_token = $1, refresh_token = $2
+      `UPDATE users 
+       SET access_token = $1, refresh_token = $2 
        WHERE user_id = $3`,
       [accessToken, refreshToken, user.user_id]
     );
@@ -184,15 +248,16 @@ exports.loginUser = async (req, res, next) => {
         [`${user.first_name} ${user.last_name}`, "login"]
       );
     }
-
-    // Omit password here for security reasons
-    const { password: _pw, ...safeUser } = user;
     res.json({
       message: "Login successful",
-      data: safeUser
+      data: {
+        ...user,
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      }
     });
   } catch (err) {
-    next(err);
+    res.status(500).json({ error: err.message });
   }
 }
 

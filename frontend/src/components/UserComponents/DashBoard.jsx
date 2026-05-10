@@ -246,7 +246,9 @@ const DashBoard = () => {
                   minHeight={"36px"}
                   fontWeight={600}
                 >
-                  {pendingComplaint?.length || 0}
+                  {/* {pendingComplaint?.length || 0} */}
+                  {totalComplaint?.length -
+                    (resolveComplaint?.length + rejectedComplaint?.length)}
                 </Typography>
               </Stack>
             </Grid>

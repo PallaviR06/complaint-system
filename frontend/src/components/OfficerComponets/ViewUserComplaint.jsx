@@ -122,7 +122,11 @@ const ViewUserComplaint = ({
                 gap: "4px",
               }}
               onClick={async () => {
-                if (complaintData?.status === "Discarded") return;
+                if (
+                  complaintData?.status === "Discarded" ||
+                  complaintData?.status === "Solved"
+                )
+                  return;
                 try {
                   await api.put("/complaint/status", {
                     id: complaintData.id,
@@ -141,31 +145,33 @@ const ViewUserComplaint = ({
                 }
               }}
             >
-              {complaintData?.status !== "Discarded" && <ArrowUpwardIcon />}
+              {complaintData?.status !== "Discarded" &&
+                complaintData?.status !== "Solved" && <ArrowUpwardIcon />}
               {complaintData?.status}
             </Button>
-            {complaintData?.status !== "Discarded" && (
-              <Button
-                fullWidth
-                variant="contained"
-                sx={{
-                  textTransform: "none",
-                  width: "fit-content",
-                  height: "30px",
-                  bgcolor: "red",
-                  "&:hover": {
-                    background: "#cf1f1f",
-                  },
-                  gap: "4px",
-                }}
-                onClick={(e) => {
-                  setAnchorEl(e.currentTarget);
-                }}
-              >
-                <CloseIcon />
-                Discard
-              </Button>
-            )}
+            {complaintData?.status !== "Discarded" &&
+              complaintData?.status !== "Solved" && (
+                <Button
+                  fullWidth
+                  variant="contained"
+                  sx={{
+                    textTransform: "none",
+                    width: "fit-content",
+                    height: "30px",
+                    bgcolor: "red",
+                    "&:hover": {
+                      background: "#cf1f1f",
+                    },
+                    gap: "4px",
+                  }}
+                  onClick={(e) => {
+                    setAnchorEl(e.currentTarget);
+                  }}
+                >
+                  <CloseIcon />
+                  Discard
+                </Button>
+              )}
             <Popover
               open={Boolean(anchorEl)}
               anchorEl={anchorEl}
