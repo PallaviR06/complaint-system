@@ -9,6 +9,7 @@ import {
   TableBody,
   Paper,
   Stack,
+  TableContainer,
 } from "@mui/material";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -51,6 +52,9 @@ const LoginLogs = () => {
               color: "blue",
               textDecoration: "underline",
             },
+            display: location?.pathname?.includes("/loginLogs")
+              ? "none"
+              : "flex",
           }}
           onClick={() => {
             navigate("/loginLogs");
@@ -59,28 +63,38 @@ const LoginLogs = () => {
           View all
         </Typography>
       </Stack>
-      <Paper sx={{ borderRadius: "12px" }}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>ID</TableCell>
-              <TableCell>User Name</TableCell>
-              <TableCell>Action</TableCell>
-              <TableCell>Time</TableCell>
-            </TableRow>
-          </TableHead>
-
-          <TableBody>
-            {logs.map((log) => (
-              <TableRow key={log.id}>
-                <TableCell>{log.id}</TableCell>
-                <TableCell>{log.username}</TableCell>
-                <TableCell>{log.appearance}</TableCell>
-                <TableCell>{new Date(log.time).toLocaleString()}</TableCell>
+      <Paper sx={{ borderRadius: "12px", overflow: "hidden" }}>
+        <TableContainer
+          sx={{
+            maxHeight: 600,
+            overflowY: "auto",
+          }}
+        >
+          <Table stickyHeader>
+            <TableHead>
+              <TableRow>
+                <TableCell>ID</TableCell>
+                <TableCell>User Name</TableCell>
+                <TableCell>Action</TableCell>
+                <TableCell>Time</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+
+            <TableBody>
+              {(location?.pathname?.includes("/loginLogs")
+                ? logs
+                : logs?.slice(0, 5)
+              )?.map((log) => (
+                <TableRow key={log.id}>
+                  <TableCell>{log.id}</TableCell>
+                  <TableCell>{log.username}</TableCell>
+                  <TableCell>{log.appearance}</TableCell>
+                  <TableCell>{new Date(log.time).toLocaleString()}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       </Paper>
     </Box>
   );
