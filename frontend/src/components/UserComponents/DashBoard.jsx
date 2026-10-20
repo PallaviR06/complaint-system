@@ -2,7 +2,7 @@ import { Button, Divider, Grid, Stack, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import colors from "../Colors";
-import axios from "axios";
+import api from "../../api/axios";
 import {
   setCities,
   setComplaintType,
@@ -32,7 +32,6 @@ const DashBoard = () => {
   const [open, setOpen] = useState(false);
   const [viewData, setViewData] = useState();
 
-  console.log("totalComplaint", totalComplaint);
   const complaintData = [
     {
       id: 1,
@@ -136,28 +135,18 @@ const DashBoard = () => {
 
   const getAllUserComplaints = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:3000/complaint/all-complaints",
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get("/complaint/all-complaints");
 
       if (userData?.role_id === 1) {
-        const users = await axios.get(
-          "http://localhost:3000/api/users/all-users"
-        );
+        const users = await api.get("/api/users/all-users");
         let citiess = [];
         let statee = [];
-        console.log("cities", cities);
         if (!cities?.length) {
-          citiess = await axios.get("http://localhost:3000/complaint/cities");
+          citiess = await api.get("/complaint/cities");
           dispatch(setCities(citiess?.data?.data));
         }
         if (!states?.length) {
-          statee = await axios.get("http://localhost:3000/complaint/state");
+          statee = await api.get("/complaint/state");
           dispatch(setState(statee?.data?.data));
         }
 
@@ -187,9 +176,8 @@ const DashBoard = () => {
 
         setTotalComplaint(complaintsWithUser);
         return;
-      } else {
-        setTotalComplaint(res?.data?.data);
       }
+      setTotalComplaint(res?.data?.data);
       const pending = res?.data?.data?.filter((i) => i?.status === "pending");
       setPendingComplaint(pending);
       const resolve = res?.data?.data?.filter((i) => i?.status === "Solved");
@@ -198,8 +186,8 @@ const DashBoard = () => {
         (i) => i?.status === "Discarded"
       );
       setRejectedComplaint(rejected);
-    } catch (err) {
-      console.error("Error:", err);
+    } catch (_) {
+      // dashboard cards will show 0; no toast spam on dashboard load
     }
   };
 
@@ -258,7 +246,9 @@ const DashBoard = () => {
                   minHeight={"36px"}
                   fontWeight={600}
                 >
-                  {pendingComplaint?.length || 0}
+                  {/* {pendingComplaint?.length || 0} */}
+                  {totalComplaint?.length -
+                    (resolveComplaint?.length + rejectedComplaint?.length)}
                 </Typography>
               </Stack>
             </Grid>
@@ -443,15 +433,12 @@ const DashBoard = () => {
                       setViewData(item);
                       if (item?.status === "Complaint logged") {
                         try {
-                          await axios.put(
-                            "http://localhost:3000/complaint/status",
-                            {
-                              id: item.id,
-                              status: "Received",
-                              officer_username:
-                                item.first_name + " " + item.last_name,
-                            }
-                          );
+                          await api.put("/complaint/status", {
+                            id: item.id,
+                            status: "Received",
+                            officer_username:
+                              item.first_name + " " + item.last_name,
+                          });
 
                           setOpen(true);
                           setViewData({ ...item, status: "Received" });

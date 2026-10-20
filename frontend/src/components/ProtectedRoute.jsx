@@ -1,9 +1,15 @@
 import { Navigate } from "react-router-dom";
 
-const ProtectedRoute = ({ children }) => {
-  const user = JSON.parse(localStorage.getItem("user"));
+const readUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("user") || "null");
+  } catch (_) {
+    return null;
+  }
+};
 
-  console.log(user, "user");
+const ProtectedRoute = ({ children }) => {
+  const user = readUser();
 
   if (!user?.access_token) {
     return <Navigate to="/login" />;

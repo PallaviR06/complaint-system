@@ -17,6 +17,7 @@ import colors from "../Colors";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import CloseIcon from "@mui/icons-material/Close";
 import axios from "axios";
+import api from "../../api/axios";
 
 const ViewUserComplaint = ({
   open,
@@ -121,9 +122,13 @@ const ViewUserComplaint = ({
                 gap: "4px",
               }}
               onClick={async () => {
-                if (complaintData?.status === "Discarded") return;
+                if (
+                  complaintData?.status === "Discarded" ||
+                  complaintData?.status === "Solved"
+                )
+                  return;
                 try {
-                  await axios.put("http://localhost:3000/complaint/status", {
+                  await api.put("/complaint/status", {
                     id: complaintData.id,
                     status:
                       complaintData?.status === "Received"
@@ -140,31 +145,33 @@ const ViewUserComplaint = ({
                 }
               }}
             >
-              {complaintData?.status !== "Discarded" && <ArrowUpwardIcon />}
+              {complaintData?.status !== "Discarded" &&
+                complaintData?.status !== "Solved" && <ArrowUpwardIcon />}
               {complaintData?.status}
             </Button>
-            {complaintData?.status !== "Discarded" && (
-              <Button
-                fullWidth
-                variant="contained"
-                sx={{
-                  textTransform: "none",
-                  width: "fit-content",
-                  height: "30px",
-                  bgcolor: "red",
-                  "&:hover": {
-                    background: "#cf1f1f",
-                  },
-                  gap: "4px",
-                }}
-                onClick={(e) => {
-                  setAnchorEl(e.currentTarget);
-                }}
-              >
-                <CloseIcon />
-                Discard
-              </Button>
-            )}
+            {complaintData?.status !== "Discarded" &&
+              complaintData?.status !== "Solved" && (
+                <Button
+                  fullWidth
+                  variant="contained"
+                  sx={{
+                    textTransform: "none",
+                    width: "fit-content",
+                    height: "30px",
+                    bgcolor: "red",
+                    "&:hover": {
+                      background: "#cf1f1f",
+                    },
+                    gap: "4px",
+                  }}
+                  onClick={(e) => {
+                    setAnchorEl(e.currentTarget);
+                  }}
+                >
+                  <CloseIcon />
+                  Discard
+                </Button>
+              )}
             <Popover
               open={Boolean(anchorEl)}
               anchorEl={anchorEl}
@@ -263,18 +270,15 @@ const ViewUserComplaint = ({
                   disabled={!reason}
                   onClick={async () => {
                     try {
-                      await axios.put(
-                        "http://localhost:3000/complaint/status",
-                        {
-                          id: complaintData.id,
-                          status: "Discarded",
-                          discard_reason: reason,
-                          officer_username:
-                            complaintData.first_name +
-                            " " +
-                            complaintData.last_name,
-                        }
-                      );
+                      await api.put("/complaint/status", {
+                        id: complaintData.id,
+                        status: "Discarded",
+                        discard_reason: reason,
+                        officer_username:
+                          complaintData.first_name +
+                          " " +
+                          complaintData.last_name,
+                      });
 
                       handleClose();
                       setAnchorEl();

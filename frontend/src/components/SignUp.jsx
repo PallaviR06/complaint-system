@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api/axios";
 import {
   Box,
   Button,
@@ -101,18 +101,18 @@ const SignUp = () => {
     }
 
     try {
-      const res = await axios.post(
-        "http://localhost:3000/api/users/create-user",
-        {
-          ...formData,
-          role_id: 2,
-        }
-      );
+      const res = await api.post("/api/users/create-user", {
+        ...formData,
+        role_id: 2,
+      });
 
       showNotification(res?.data?.message, "success");
       navigate("/login");
     } catch (err) {
-      console.error("Error:", err);
+      showNotification(
+        err.response?.data?.error || "Sign up failed",
+        "error"
+      );
     }
   };
 
@@ -124,12 +124,10 @@ const SignUp = () => {
     });
     setState(e.target.value);
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/cities/${e.target.value}`
-      );
+      const res = await api.get(`/complaint/cities/${e.target.value}`);
       setGetAllCities(res?.data?.data);
     } catch (error) {
-      console.log(error);
+      showNotification("Failed to load cities", "error");
     }
   };
 
@@ -144,10 +142,10 @@ const SignUp = () => {
 
   const getAllState = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/complaint/state", {});
+      const res = await api.get("/complaint/state");
       setGetAllStates(res?.data?.data);
     } catch (err) {
-      console.error("Error:", err);
+      showNotification("Failed to load states", "error");
     }
   };
 

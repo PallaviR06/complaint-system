@@ -2,10 +2,11 @@ import React from "react";
 import { IconButton, Stack, Typography } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import colors from "../Colors";
-import { setToggleDrawer } from "../../Redux/Slice/ComplaintSlice";
+import { reset, setToggleDrawer } from "../../Redux/Slice/ComplaintSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import api from "../../api/axios";
 
 const Header = () => {
   const dispatch = useDispatch();
@@ -70,13 +71,14 @@ const Header = () => {
           try {
             const userData = JSON.parse(localStorage.getItem("user"));
 
-            await axios.post("http://localhost:3000/api/users/logout", {
+            await api.post("/api/users/logout", {
               user_id: userData?.user_id,
             });
           } catch (err) {
             console.log("Logout log error", err);
           } finally {
             localStorage.removeItem("user");
+            dispatch(reset());
             navigate("/login");
           }
         }}

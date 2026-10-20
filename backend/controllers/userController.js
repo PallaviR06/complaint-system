@@ -4,7 +4,12 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const nodemailer = require("nodemailer");
 
-exports.createUser = async (req, res) => {
+const ACCESS_SECRET = process.env.ACCESS_SECRET || "access_secret";
+const REFRESH_SECRET = process.env.REFRESH_SECRET || "refresh_secret";
+const ACCESS_TTL = process.env.ACCESS_TOKEN_TTL || "8h";
+const REFRESH_TTL = process.env.REFRESH_TOKEN_TTL || "7d";
+
+exports.createUser = async (req, res, next) => {
   try {
     const { error } = userSchema.validate(req.body);
     if (error)
@@ -55,15 +60,141 @@ exports.createUser = async (req, res) => {
     ];
 
     const result = await pool.query(query, values);
+    const { password: _pw, access_token: _at, refresh_token: _rt, ...safeUser } = result.rows[0];
 
+    if(role_id === 1) {
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: "harshrandheshiya@gmail.com",
+          pass: "xflrkoovykgaahzi",
+        },
+      });
+    
+      await transporter.sendMail({
+        from: "harshrandheshiya@gmail.com",
+        to: email_id,
+        subject: "Officer Account Created Successfully",
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 20px;">
+            <h2 style="color: #2563eb;">Civic Registration Portal</h2>
+      
+            <p>Hello Officer,</p>
+      
+            <p>Your account has been created successfully by the admin.</p>
+      
+            <div style="
+              background: #f3f4f6;
+              padding: 15px;
+              border-radius: 8px;
+              margin-top: 20px;
+            ">
+              <h3>Login Details</h3>
+      
+              <p>
+                <strong>Email:</strong> ${email_id}
+              </p>
+      
+              <p>
+                <strong>Password:</strong> CRP@123
+              </p>
+            </div>
+      
+            <div style="
+              background: #eff6ff;
+              padding: 15px;
+              border-radius: 8px;
+              margin-top: 20px;
+            ">
+              <h3>Admin Details</h3>
+      
+              <p>
+                <strong>Admin Email:</strong> harshrandheshiya@gmail.com
+              </p>
+      
+              <p>
+                <strong>Admin Contact:</strong> +91 9876543258
+              </p>
+            </div>
+      
+            <p style="margin-top: 20px;">
+              Please login and change your password after first login.
+            </p>
+      
+            <p>Thank You,<br/>CMS Team</p>
+          </div>
+        `,
+      });
+    }
     res.status(201).json({
       message: "User created successfully",
-      data: result.rows[0],
+      data: safeUser,
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    next(err);
   }
 };
+
+// exports.loginUser = async (req, res, next) => {
+//   try {
+//     const { error } = loginSchema.validate(req.body);
+//     if (error)
+//       return res.status(400).json({ error: error.details[0].message });
+
+//     const { email_id, password } = req.body;
+
+//     const userResult = await pool.query(
+//       "SELECT * FROM users WHERE email_id = $1",
+//       [email_id]
+//     );
+
+//     if (userResult.rows.length === 0) {
+//       return res.status(400).json({ error: "User not found" });
+//     }
+
+//     const user = userResult.rows[0];
+
+//     const isMatch = await bcrypt.compare(password, user.password);
+
+//     if (!isMatch) {
+//       return res.status(400).json({ error: "Invalid email or password" });
+//     }
+
+//     const accessToken = jwt.sign(
+//       { id: user.user_id, email: user.email_id },
+//       ACCESS_SECRET,
+//       { expiresIn: ACCESS_TTL }
+//     );
+
+//     const refreshToken = jwt.sign(
+//       { id: user.user_id },
+//       REFRESH_SECRET,
+//       { expiresIn: REFRESH_TTL }
+//     );
+
+//     await pool.query(
+//       `UPDATE users
+//        SET access_token = $1, refresh_token = $2
+//        WHERE user_id = $3`,
+//       [accessToken, refreshToken, user.user_id]
+//     );
+//     if(user?.role_id === 1){
+//       await pool.query(
+//         "INSERT INTO login_log (username, appearance) VALUES ($1, $2)",
+//         [`${user.first_name} ${user.last_name}`, "login"]
+//       );
+//     }
+
+//     // Omit password here for security reasons
+//     const { password: _pw, ...safeUser } = user;
+//     res.json({
+//       message: "Login successful",
+//       data: safeUser
+//     });
+//   } catch (err) {
+//     next(err);
+//   }
+// }
 
 exports.loginUser = async (req, res) => {
   try {
@@ -93,15 +224,15 @@ exports.loginUser = async (req, res) => {
     // 🔐 Access Token (short expiry)
     const accessToken = jwt.sign(
       { id: user.user_id, email: user.email_id },
-      "access_secret",
-      { expiresIn: "8h" }
+      ACCESS_SECRET,
+      { expiresIn: ACCESS_TTL }
     );
 
     // 🔄 Refresh Token (long expiry)
     const refreshToken = jwt.sign(
       { id: user.user_id },
-      "refresh_secret",
-      { expiresIn: "7d" }
+      REFRESH_SECRET,
+      { expiresIn: REFRESH_TTL }
     );
 
     // Save tokens in DB
@@ -130,25 +261,31 @@ exports.loginUser = async (req, res) => {
   }
 }
 
-exports.getOfficer = async (req, res) => {
-  const result = await pool.query("SELECT * FROM users WHERE role_id IN (1, 2)");
-  res.status(201).json({
-    success: true,
-    data: result.rows,
-  });
-};
-
-exports.getUsers = async (req, res) => {
-  const result = await pool.query("SELECT * FROM users WHERE role_id = 2");
-  res.status(201).json({
-    success: true,
-    data: result.rows,
-  });
-};
-
-exports.changePassword = async (req, res) => {
+exports.getOfficer = async (req, res, next) => {
   try {
+    const result = await pool.query("SELECT * FROM users WHERE role_id IN (1, 2)");
+    res.status(201).json({
+      success: true,
+      data: result.rows,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
 
+exports.getUsers = async (req, res, next) => {
+  try {
+    const result = await pool.query(
+      "SELECT user_id, first_name, last_name, email_id, role_id, country, state, city, phone_no, profile_image, created_at FROM users WHERE role_id = 2"
+    );
+    res.status(200).json({ success: true, data: result.rows });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.changePassword = async (req, res, next) => {
+  try {
     const userId = req.user.user_id;
     const { oldPassword, newPassword } = req.body;
 
@@ -181,16 +318,18 @@ exports.changePassword = async (req, res) => {
     );
 
     res.json({ message: "Password updated successfully" });
-
   } catch (error) {
-    console.log(error);
-    res.status(500).json({ message: "Server error" });
+    next(error);
   }
 };
 
-exports.updateUser = async (req, res) => {
+exports.updateUser = async (req, res, next) => {
   try {
     const userId = req.params.id;
+
+    // if (req.user.user_id !== userId ) {
+    //   return res.status(403).json({ error: "Forbidden" });
+    // }
 
     const { first_name, last_name, email_id, state, city, phone_no, profile_image } = req.body;
 
@@ -244,19 +383,19 @@ exports.updateUser = async (req, res) => {
     ];
 
     const result = await pool.query(updateQuery, values);
+    const { password: _pw, access_token: _at, refresh_token: _rt, ...safeUser } = result.rows[0];
 
     res.json({
       message: "User updated successfully",
-      data: result.rows[0],
+      data: safeUser,
     });
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    next(err);
   }
 };
 
-// controllers/userController.js
-exports.deleteUser = async (req, res) => {
+exports.deleteUser = async (req, res, next) => {
   try {
     const userId = req.params.id;
 
@@ -264,13 +403,17 @@ exports.deleteUser = async (req, res) => {
       return res.status(400).json({ message: "User ID is required" });
     }
 
+    // if (req.user.user_id !== userId) {
+    //   return res.status(403).json({ error: "Forbidden" });
+    // }
+
     // Check if user exists
     const userCheck = await pool.query(
       "SELECT * FROM users WHERE user_id = $1",
       [userId]
     );
 
-    if (userCheck.length === 0) {
+    if (userCheck.rows.length === 0) {
       return res.status(404).json({ message: "User not found" });
     }
 
@@ -282,81 +425,90 @@ exports.deleteUser = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Delete User Error:", error);
-    return res.status(500).json({
-      message: "Internal Server Error",
-    });
+    next(error);
   }
 };
 
 exports.sendOtp = async (req, res) => {
-  const { email } = req.body;
-
-  const user = await pool.query("SELECT * FROM users WHERE email_id=$1", [email]);
-
-  if (user.rows.length === 0) {
-    return res.status(404).json({ message: "User not found" });
+  try {
+    const { email } = req.body;
+  
+    const user = await pool.query("SELECT * FROM users WHERE email_id=$1", [email]);
+  
+    if (user.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+  
+    const otp = Math.floor(100000 + Math.random() * 900000); // 6 digit
+    const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
+  
+    await pool.query(
+      "UPDATE users SET otp=$1, otp_expiry=$2 WHERE email_id=$3",
+      [otp, expiry, email]
+    );
+  
+    // Mail Config
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: "harshrandheshiya@gmail.com",
+        pass: "xflrkoovykgaahzi",
+      },
+    });
+  
+    await transporter.sendMail({
+      from: "harshrandheshiya@gmail.com",
+      to: email,
+      subject: "Password Reset OTP",
+      text: `Your OTP is ${otp}`,
+    });
+  
+    res.json({ message: "OTP sent successfully" });
+  } catch (error) {
+    next(error)
   }
-
-  const otp = Math.floor(100000 + Math.random() * 900000); // 6 digit
-  const expiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
-
-  await pool.query(
-    "UPDATE users SET otp=$1, otp_expiry=$2 WHERE email_id=$3",
-    [otp, expiry, email]
-  );
-
-  // Mail Config
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: "harshrandheshiya@gmail.com",
-      pass: "xflrkoovykgaahzi",
-    },
-  });
-
-  await transporter.sendMail({
-    from: "harshrandheshiya@gmail.com",
-    to: email,
-    subject: "Password Reset OTP",
-    text: `Your OTP is ${otp}`,
-  });
-
-  res.json({ message: "OTP sent successfully" });
 };
 
 exports.verifyOtp = async (req, res) => {
-  const { email, otp } = req.body;
-
-  const user = await pool.query(
-    "SELECT * FROM users WHERE email_id=$1",
-    [email]
-  );
-
-  if (user.rows.length === 0) {
-    return res.status(404).json({ message: "User not found" });
+  try {
+    const { email, otp } = req.body;
+  
+    const user = await pool.query(
+      "SELECT * FROM users WHERE email_id=$1",
+      [email]
+    );
+  
+    if (user.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+  
+    const dbUser = user.rows[0];
+  
+    if (dbUser.otp !== otp || new Date() > dbUser.otp_expiry) {
+      return res.status(400).json({ message: "Invalid or expired OTP" });
+    }
+  
+    res.json({ message: "OTP verified" });
+  } catch (error) {
+    next(error)
   }
-
-  const dbUser = user.rows[0];
-
-  if (dbUser.otp !== otp || new Date() > dbUser.otp_expiry) {
-    return res.status(400).json({ message: "Invalid or expired OTP" });
-  }
-
-  res.json({ message: "OTP verified" });
 };
 
 exports.resetPassword = async (req, res) => {
-  const { email, newPassword } = req.body;
-
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-  await pool.query(
-    "UPDATE users SET password=$1, otp=NULL, otp_expiry=NULL WHERE email_id=$2",
-    [hashedPassword, email]
-  );
-
-  res.json({ message: "Password updated successfully" });
+  try {
+    const { email, newPassword } = req.body;
+  
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+  
+    await pool.query(
+      "UPDATE users SET password=$1, otp=NULL, otp_expiry=NULL WHERE email_id=$2",
+      [hashedPassword, email]
+    );
+  
+    res.json({ message: "Password updated successfully" });
+  } catch (error) {
+    next(error)
+  }
 };
 
 exports.createFeedback = async (req, res) => {

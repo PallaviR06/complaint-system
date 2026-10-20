@@ -9,9 +9,11 @@ import {
   Typography,
   Paper,
   Stack,
+  TableContainer,
 } from "@mui/material";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
+import api from "../../api/axios";
 
 const ComplaintStatusLog = () => {
   const [logs, setLogs] = useState([]);
@@ -19,9 +21,7 @@ const ComplaintStatusLog = () => {
   const navigate = useNavigate();
 
   const fetchLogs = async () => {
-    const res = await axios.get(
-      `http://localhost:3000/complaint/complaint-status-log`
-    );
+    const res = await api.get(`/complaint/complaint-status-log`);
     setLogs(res.data.data);
   };
 
@@ -54,6 +54,9 @@ const ComplaintStatusLog = () => {
               color: "blue",
               textDecoration: "underline",
             },
+            display: location?.pathname?.includes("/complaint-status-log")
+              ? "none"
+              : "flex",
           }}
           onClick={() => {
             navigate("/complaint-status-log");
@@ -63,30 +66,40 @@ const ComplaintStatusLog = () => {
         </Typography>
       </Stack>
 
-      <Paper sx={{ borderRadius: "12px" }}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>ID</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Officer User</TableCell>
-              <TableCell>Updated Time</TableCell>
-            </TableRow>
-          </TableHead>
-
-          <TableBody>
-            {logs.map((log) => (
-              <TableRow key={log.id}>
-                <TableCell>{log.id}</TableCell>
-                <TableCell>{log.complaint_status}</TableCell>
-                <TableCell>{log.officer_username}</TableCell>
-                <TableCell>
-                  {new Date(log.update_time).toLocaleString("en-IN")}
-                </TableCell>
+      <Paper sx={{ borderRadius: "12px", overflow: "hidden" }}>
+        <TableContainer
+          sx={{
+            maxHeight: 600,
+            overflowY: "auto",
+          }}
+        >
+          <Table stickyHeader>
+            <TableHead>
+              <TableRow>
+                <TableCell>ID</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell>Officer User</TableCell>
+                <TableCell>Updated Time</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHead>
+
+            <TableBody>
+              {(location?.pathname?.includes("/complaint-status-log")
+                ? logs
+                : logs?.slice(0, 5)
+              )?.map((log) => (
+                <TableRow key={log.id}>
+                  <TableCell>{log.id}</TableCell>
+                  <TableCell>{log.complaint_status}</TableCell>
+                  <TableCell>{log.officer_username}</TableCell>
+                  <TableCell>
+                    {new Date(log.update_time).toLocaleString("en-IN")}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       </Paper>
     </Box>
   );

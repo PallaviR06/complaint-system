@@ -11,6 +11,7 @@ import {
 import axios from "axios";
 import colors from "../Colors";
 import { useNotification } from "../NotificationContext";
+import api from "../../api/axios";
 
 const Feedback = () => {
   const userData = JSON.parse(localStorage.getItem("user"));
@@ -42,22 +43,20 @@ const Feedback = () => {
       newErrors.message = "Message is required";
     }
 
-    if (!formData.city_id) {
-      newErrors.city_id = "city is required";
-    }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const submitFeedback = async () => {
+  const submitFeedback = async (e) => {
+    e.preventDefault();
+
     const isValid = validate();
 
     if (!isValid) {
       return;
     }
     try {
-      await axios.post("http://localhost:3000/api/users/feedback", formData);
+      await api.post("/api/users/feedback", formData);
       showNotification("Feedback submitted successfully", "success");
       setFormData({ username: "", subject: "", message: "" });
     } catch (err) {
@@ -190,6 +189,7 @@ const Feedback = () => {
                 background: colors?.darkBackground,
               },
             }}
+            type="submit"
             onClick={submitFeedback}
           >
             Submit Feedback

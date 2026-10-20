@@ -10,11 +10,10 @@ import {
 } from "@mui/material";
 import React, { useState } from "react";
 import colors from "./Colors";
-import axios from "axios";
+import api from "../api/axios";
 import { useNotification } from "./NotificationContext";
 
 const Changepassword = ({ open, handleClose }) => {
-  const userData = JSON.parse(localStorage.getItem("user"));
   const { showNotification } = useNotification();
   const [formData, setFormData] = useState({
     oldPassword: "",
@@ -47,22 +46,19 @@ const Changepassword = ({ open, handleClose }) => {
     if (Object.keys(newErrors).length > 0) return;
 
     try {
-      const res = await axios.patch(
-        "http://localhost:3000/api/users/change-password",
-        {
-          oldPassword: formData.oldPassword,
-          newPassword: formData.newPassword,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.patch("/api/users/change-password", {
+        oldPassword: formData.oldPassword,
+        newPassword: formData.newPassword,
+      });
       showNotification(res?.data?.message, "success");
+      setFormData({ oldPassword: "", newPassword: "", confirmPassword: "" });
+      setErrors({});
       handleClose();
     } catch (error) {
-      showNotification(error?.response?.data?.message, "error");
+      showNotification(
+        error?.response?.data?.message || error?.response?.data?.error || "Failed to update password",
+        "error"
+      );
     }
   };
 

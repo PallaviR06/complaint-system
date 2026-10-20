@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { DataGrid } from "@mui/x-data-grid";
-import axios from "axios";
+import api from "../../api/axios";
 import EditOfficerDetails from "./EditOfficerDetails";
 
 const OfficerComponent = () => {
@@ -42,33 +42,26 @@ const OfficerComponent = () => {
 
   const handleDelete = async (row) => {
     try {
-      await axios.delete(
-        `http://localhost:3000/api/users/delete-user/${row?.user_id}`
-      );
-
-      // remove from state
+      await api.delete(`/api/users/delete-user/${row?.user_id}`);
       setAllOfficers((prev) =>
         prev.filter((user) => user.user_id !== row?.user_id)
       );
-    } catch (err) {
-      console.error(err);
+    } catch (_) {
+      // surface via parent toast in a future iteration; non-fatal here
     }
   };
 
   const getAllOfficers = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:3000/api/users/all-officer"
-      );
-
-      //   setAllOfficers(res?.data?.data);
+      const res = await api.get("/api/users/all-officer");
       const dataWithId = res?.data?.data?.map((item, index) => ({
         id: index + 1,
         ...item,
       }));
-
       setAllOfficers(dataWithId);
-    } catch (error) {}
+    } catch (_) {
+      setAllOfficers([]);
+    }
   };
 
   useEffect(() => {

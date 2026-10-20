@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
 
@@ -10,10 +12,18 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.use(express.urlencoded({limit: "50mb", extended: true}))
 app.use("/roles", roleRoutes);
 app.use("/api/users", userRoutes);
-app.use("/complaint", complaintRoutes)
+app.use("/complaint", complaintRoutes);
 
-app.listen(3000, () => {
-  console.log("Server running on port 3000");
+app.use((err, req, res, next) => {
+  console.error(err);
+  if (res.headersSent) return next(err);
+  res.status(err.statusCode || 500).json({ error: err.message || "Internal server error" });
+});
+
+const port = Number(process.env.PORT) || 4000;
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
 });

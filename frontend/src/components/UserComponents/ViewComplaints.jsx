@@ -1,30 +1,21 @@
 import { Button, Divider, Grid, Stack, Typography } from "@mui/material";
-import axios from "axios";
+import api from "../../api/axios";
 import React, { useEffect, useState } from "react";
 import colors from "../Colors";
 import ViewUserComplaint from "../OfficerComponets/ViewUserComplaint";
 
 const ViewComplaints = () => {
-  const userData = JSON.parse(localStorage.getItem("user"));
   const [getAllComplaints, setGetAllComplaints] = useState([]);
   const [open, setOpen] = useState(null);
+  const userData = JSON.parse(localStorage.getItem("user"));
+
   const [viewData, setViewData] = useState();
   const getAllUserComplaints = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:3000/complaint/all-complaints",
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
-      const allComplaints = res?.data?.data?.filter(
-        (i) => i?.user_id === userData?.user_id
-      );
-      setGetAllComplaints(allComplaints);
-    } catch (err) {
-      console.error("Error:", err);
+      const res = await api.get("/complaint/all-complaints");
+      setGetAllComplaints(res?.data?.data || []);
+    } catch (_) {
+      setGetAllComplaints([]);
     }
   };
 
@@ -124,15 +115,12 @@ const ViewComplaints = () => {
                     setViewData(item);
                     if (item?.status === "Complaint logged") {
                       try {
-                        await axios.put(
-                          "http://localhost:3000/complaint/status",
-                          {
-                            id: item.id,
-                            status: "Received",
-                            officer_username:
-                              item.first_name + " " + item.last_name,
-                          }
-                        );
+                        await api.put("/complaint/status", {
+                          id: item.id,
+                          status: "Received",
+                          officer_username:
+                            item.first_name + " " + item.last_name,
+                        });
 
                         setOpen(true);
                         setViewData({ ...item, status: "Received" });

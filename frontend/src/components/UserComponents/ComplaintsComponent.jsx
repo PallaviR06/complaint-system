@@ -13,7 +13,7 @@ import {
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import colors from "../Colors";
-import axios from "axios";
+import api from "../../api/axios";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { useNotification } from "../NotificationContext";
@@ -82,47 +82,31 @@ const ComplaintsComponent = () => {
       return;
     }
     try {
-      const res = await axios.post(
-        "http://localhost:3000/complaint/add-complaint",
-        {
-          ...formData,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.post("/complaint/add-complaint", { ...formData });
       showNotification(res?.data?.message, "success");
       navigate("/");
     } catch (err) {
-      console.error("Error:", err);
+      showNotification(
+        err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          "Failed to submit complaint",
+        "error"
+      );
     }
   };
 
   const getAllState = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/complaint/state", {
-        headers: {
-          Authorization: `Bearer ${userData?.access_token}`,
-        },
-      });
+      const res = await api.get("/complaint/state");
       setGetAllStates(res?.data?.data);
     } catch (err) {
-      console.error("Error:", err);
+      showNotification("Failed to load states", "error");
     }
   };
 
   const getAllComplaints = async () => {
     try {
-      const res = await axios.get(
-        "http://localhost:3000/complaint/main-types",
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get("/complaint/main-types");
       setGetMainTypes(res?.data?.data);
       if (complaintType) {
         const mainType = res?.data?.data?.find((i) => i?.id === complaintType);
@@ -132,21 +116,16 @@ const ComplaintsComponent = () => {
           main_type: mainType?.name,
         });
         try {
-          const res = await axios.get(
-            `http://localhost:3000/complaint/sub-types?main_type_id=${complaintType}`,
-            {
-              headers: {
-                Authorization: `Bearer ${userData?.access_token}`,
-              },
-            }
+          const sub = await api.get(
+            `/complaint/sub-types?main_type_id=${complaintType}`
           );
-          setGetSubTypes(res?.data?.data);
-        } catch (error) {
-          console.log(error);
+          setGetSubTypes(sub?.data?.data);
+        } catch (_) {
+          showNotification("Failed to load sub-types", "error");
         }
       }
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load main types", "error");
     }
   };
 
@@ -156,17 +135,10 @@ const ComplaintsComponent = () => {
       state_id: e.target.value,
     });
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/cities/${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
-      );
+      const res = await api.get(`/complaint/cities/${e.target.value}`);
       setGetAllCities(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load cities", "error");
     }
   };
 
@@ -178,17 +150,12 @@ const ComplaintsComponent = () => {
       main_type: main_type?.name,
     });
     try {
-      const res = await axios.get(
-        `http://localhost:3000/complaint/sub-types?main_type_id=${e.target.value}`,
-        {
-          headers: {
-            Authorization: `Bearer ${userData?.access_token}`,
-          },
-        }
+      const res = await api.get(
+        `/complaint/sub-types?main_type_id=${e.target.value}`
       );
       setGetSubTypes(res?.data?.data);
-    } catch (error) {
-      console.log(error);
+    } catch (_) {
+      showNotification("Failed to load sub-types", "error");
     }
   };
 
@@ -235,6 +202,7 @@ const ComplaintsComponent = () => {
           boxShadow: "none",
           height: "calc(100svh - 100px)",
           overflow: "auto",
+          width: "calc(100% - 50px)",
         }}
       >
         <Box component="form" onSubmit={handleSubmit} noValidate>
@@ -429,136 +397,139 @@ const ComplaintsComponent = () => {
                 />
               </Stack>
             </Grid>
+            {complaintType === 5 ||
+              (formData?.main_type_id === 5 && (
+                <>
+                  <Grid item xs={4}>
+                    <Stack gap={"6px"}>
+                      <Typography
+                        sx={{
+                          display: "flex",
+                          fontSize: "14px",
+                        }}
+                      >
+                        Victim Name
+                      </Typography>
+                      <TextField
+                        fullWidth
+                        placeholder="Enter victim name"
+                        variant="outlined"
+                        name="victim_name"
+                        value={formData.victim_name}
+                        onChange={handleChange}
+                        required
+                        error={!!errors.victim_name}
+                        helperText={errors.victim_name}
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            height: "40px",
+                            fontSize: "12px",
+                            "& .MuiInputBase-input": {
+                              padding: "0px 10px",
+                            },
+                            borderRadius: "4px",
+                            "& fieldset": {
+                              borderColor: "#ccc",
+                            },
+                            "&:hover fieldset": {
+                              borderColor: "#1976d2",
+                            },
+                            "&.Mui-focused fieldset": {
+                              borderColor: "#1976d2",
+                              borderWidth: "2px",
+                            },
+                          },
+                        }}
+                      />
+                    </Stack>
+                  </Grid>
 
-            <Grid item xs={4}>
-              <Stack gap={"6px"}>
-                <Typography
-                  sx={{
-                    display: "flex",
-                    fontSize: "14px",
-                  }}
-                >
-                  Victim Name
-                </Typography>
-                <TextField
-                  fullWidth
-                  placeholder="Enter victim name"
-                  variant="outlined"
-                  name="victim_name"
-                  value={formData.victim_name}
-                  onChange={handleChange}
-                  required
-                  error={!!errors.victim_name}
-                  helperText={errors.victim_name}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      height: "40px",
-                      fontSize: "12px",
-                      "& .MuiInputBase-input": {
-                        padding: "0px 10px",
-                      },
-                      borderRadius: "4px",
-                      "& fieldset": {
-                        borderColor: "#ccc",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#1976d2",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#1976d2",
-                        borderWidth: "2px",
-                      },
-                    },
-                  }}
-                />
-              </Stack>
-            </Grid>
+                  <Grid item xs={4}>
+                    <Stack gap={"6px"}>
+                      <Typography
+                        sx={{
+                          display: "flex",
+                          fontSize: "14px",
+                        }}
+                      >
+                        Victim Gender
+                      </Typography>
+                      <TextField
+                        fullWidth
+                        placeholder="Enter Gender"
+                        variant="outlined"
+                        name="victim_gender"
+                        required
+                        value={formData.victim_gender}
+                        onChange={handleChange}
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            height: "40px",
+                            fontSize: "12px",
+                            "& .MuiInputBase-input": {
+                              padding: "0px 10px",
+                            },
+                            borderRadius: "4px",
+                            "& fieldset": {
+                              borderColor: "#ccc",
+                            },
+                            "&:hover fieldset": {
+                              borderColor: "#1976d2",
+                            },
+                            "&.Mui-focused fieldset": {
+                              borderColor: "#1976d2",
+                              borderWidth: "2px",
+                            },
+                          },
+                        }}
+                      />
+                    </Stack>
+                  </Grid>
 
-            <Grid item xs={4}>
-              <Stack gap={"6px"}>
-                <Typography
-                  sx={{
-                    display: "flex",
-                    fontSize: "14px",
-                  }}
-                >
-                  Victim Gender
-                </Typography>
-                <TextField
-                  fullWidth
-                  placeholder="Enter Gender"
-                  variant="outlined"
-                  name="victim_gender"
-                  required
-                  value={formData.victim_gender}
-                  onChange={handleChange}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      height: "40px",
-                      fontSize: "12px",
-                      "& .MuiInputBase-input": {
-                        padding: "0px 10px",
-                      },
-                      borderRadius: "4px",
-                      "& fieldset": {
-                        borderColor: "#ccc",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#1976d2",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#1976d2",
-                        borderWidth: "2px",
-                      },
-                    },
-                  }}
-                />
-              </Stack>
-            </Grid>
-
-            <Grid item xs={4}>
-              <Stack gap={"6px"}>
-                <Typography
-                  sx={{
-                    display: "flex",
-                    fontSize: "14px",
-                  }}
-                >
-                  Victim Age
-                </Typography>
-                <TextField
-                  type="number"
-                  fullWidth
-                  placeholder="Enter Age"
-                  variant="outlined"
-                  name="victim_age"
-                  required
-                  value={formData.victim_age}
-                  onChange={handleChange}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      height: "40px",
-                      fontSize: "12px",
-                      "& .MuiInputBase-input": {
-                        padding: "0px 10px",
-                      },
-                      borderRadius: "4px",
-                      "& fieldset": {
-                        borderColor: "#ccc",
-                      },
-                      "&:hover fieldset": {
-                        borderColor: "#1976d2",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#1976d2",
-                        borderWidth: "2px",
-                      },
-                    },
-                  }}
-                />
-              </Stack>
-            </Grid>
-
+                  <Grid item xs={4}>
+                    <Stack gap={"6px"}>
+                      <Typography
+                        sx={{
+                          display: "flex",
+                          fontSize: "14px",
+                        }}
+                      >
+                        Victim Age
+                      </Typography>
+                      <TextField
+                        type="number"
+                        fullWidth
+                        placeholder="Enter Age"
+                        variant="outlined"
+                        name="victim_age"
+                        required
+                        value={formData.victim_age}
+                        onChange={handleChange}
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            height: "40px",
+                            fontSize: "12px",
+                            "& .MuiInputBase-input": {
+                              padding: "0px 10px",
+                            },
+                            borderRadius: "4px",
+                            "& fieldset": {
+                              borderColor: "#ccc",
+                            },
+                            "&:hover fieldset": {
+                              borderColor: "#1976d2",
+                            },
+                            "&.Mui-focused fieldset": {
+                              borderColor: "#1976d2",
+                              borderWidth: "2px",
+                            },
+                          },
+                        }}
+                      />
+                    </Stack>
+                  </Grid>
+                </>
+              ))}
             <Grid item xs={6}>
               <Stack gap={"6px"}>
                 <Typography
